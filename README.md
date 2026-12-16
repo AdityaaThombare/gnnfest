@@ -84,7 +84,7 @@ The project also has a separate cached workflow. Rule evaluation, G1–G6 featur
 .\.venv\Scripts\python.exe .\train_cached_models.py
 ```
 
-The cached workflow does not run the ablations. `prepare_feature_cache.py` currently contains a developer-specific absolute cache destination; change that path to a writable location outside the synced project folder before using this helper on another machine. `train_cached_models.py` reads the resulting path from `results/feature_cache_path.txt`. The helper also runs the separate weekday sensitivity and full-training M1 validation comparison described below.
+The cached workflow does not run the ablations. `prepare_feature_cache.py` writes the Zstandard Parquet cache to `cache/pict_aml_hi_small_sep03_sep10_features.parquet` (ignored by git) and records the path in `results/feature_cache_path.txt`. `train_cached_models.py` reads that path and runs the M0/M1/M2 evaluations plus the separate weekday sensitivity and full-training M1 validation comparison.
 
 Run the synthetic-data unit, leakage, and reproducibility tests:
 
@@ -164,7 +164,7 @@ Then visit `http://localhost:8765/dashboard/index.html`.
 - Timestamps have minute-level granularity in this dataset; same-minute transactions cannot establish a strict earlier-than relationship for these features.
 - The selected window includes weekend dates (including Sep 3, Sep 4, and Sep 10). Day of week is excluded from the main feature set; the cached helper supports it only as a separate sensitivity run.
 - G5 uses rolling snapshots, so new or not-yet-seen accounts receive no prior community assignment. A prefix-truncation check is run, but synthetic tests do not prove the full data path correct.
-- The current Parquet cache was built by `prepare_feature_cache.py` outside the project directory and is not included. `results/feature_cache_metadata.json` records 31 snapshots and a community-stage duration of 1,319.22 seconds, but records a total build duration of 8,885.51 seconds. An earlier completed build report records 2,043.99 seconds for communities and 2,594.49 seconds total; an earlier failed attempt recorded 1,102.05 seconds for communities. These measurements conflict and should not be treated as a reliable runtime estimate until their process/timing provenance is reconciled. The cache script and generated report/metadata also contain machine-specific absolute paths; see the repository-preparation notes before committing them.
+- The Parquet feature cache (`cache/pict_aml_hi_small_sep03_sep10_features.parquet`) is generated locally and ignored by git. Earlier timing logs in `results/report.md` came from different runs/machines and should not be treated as a uniform runtime benchmark.
 - The tests use small synthetic fixtures. They do not validate behavior or performance on IBM’s full transaction dataset.
 - No state-of-the-art claim is made.
 
@@ -206,12 +206,7 @@ Altman, Erik, et al. “Realistic Synthetic Financial Transactions for Anti-Mone
 ├── tests/
 ├── results/                 # small evaluation/report outputs; generated files vary by run
 ├── data/                    # local dataset files; not included
+├── cache/                   # local Parquet feature cache; ignored by git
 ├── requirements.txt
 └── requirements-dev.txt
 ```
-
-## Questions for me
-
-- Which license, if any, should be added? No license file has been selected.
-- Should the local `results/feature_cache_metadata.json`, `results/feature_cache_path.txt`, and `results/report.md` be included in the first commit after removing or replacing their machine-specific absolute paths? Their current contents are useful provenance but expose local paths.
-- The feature-cache script also has a developer-specific destination path. It is disclosed above; making it configurable would require a code change, which is outside this documentation-only pass.
