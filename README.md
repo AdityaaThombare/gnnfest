@@ -209,9 +209,3 @@ Altman, Erik, et al. “Realistic Synthetic Financial Transactions for Anti-Mone
 ├── requirements.txt
 └── requirements-dev.txt
 ```
-
-## Questions for me
-
-- Which license, if any, should be added? No license file has been selected.
-- Should the local `results/feature_cache_metadata.json`, `results/feature_cache_path.txt`, and `results/report.md` be included in the first commit after removing or replacing their machine-specific absolute paths? Their current contents are useful provenance but expose local paths.
-- The feature-cache script also has a developer-specific destination path. It is disclosed above; making it configurable would require a code change, which is outside this documentation-only pass.
