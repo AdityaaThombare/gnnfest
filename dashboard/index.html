@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FT-04 AML Investigator Dashboard — Money-Mule & Layered Network Detection</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a2e;
+      --panel-2: #18233d;
+      --border: #253356;
+      --text: #e6ecf8;
+      --muted: #93a4c8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --danger: #f43f5e;
+      --warn: #f59e0b;
+      --ok: #10b981;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      padding: 20px 28px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(135deg, #0f172a 0%, #16223f 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+    header .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .container { max-width: 1320px; margin: 0 auto; padding: 22px 24px 48px; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .kpi .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi .val { font-size: 26px; font-weight: 700; margin: 6px 0 2px; color: #fff; }
+    .kpi .hint { font-size: 12px; color: var(--ok); }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 16px; }
+    .grid-2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; }
+    @media (max-width: 980px) { .grid-2 { grid-template-columns: 1fr; } }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
+    tr.clickable { cursor: pointer; }
+    tr.clickable:hover, tr.selected { background: var(--panel-2); }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .pill-pos { background: rgba(244, 63, 94, 0.18); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.35); }
+    .pill-neg { background: rgba(148, 163, 184, 0.14); color: var(--muted); border: 1px solid var(--border); }
+    .pill-rule { background: rgba(245, 158, 11, 0.15); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .bar-row { display: grid; grid-template-columns: 130px 1fr 70px; align-items: center; gap: 10px; margin: 9px 0; font-size: 13px; }
+    .bar-track { height: 12px; background: #0d1426; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; border-radius: 999px; }
+    .shap-row { display: grid; grid-template-columns: 190px 1fr 70px; align-items: center; gap: 10px; margin: 8px 0; font-size: 12px; }
+    .shap-bar-wrap { position: relative; height: 14px; background: #0d1426; border-radius: 6px; overflow: hidden; border: 1px solid var(--border); }
+    .shap-pos { background: var(--danger); height: 100%; }
+    .shap-neg { background: var(--accent); height: 100%; }
+    .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+    select, input {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 13px;
+    }
+    svg.net-svg {
+      width: 100%;
+      height: 360px;
+      background: #0a0f1d;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+    .empty { color: var(--muted); font-size: 13px; padding: 16px 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>FT-04 AML Investigator Dashboard</h1>
+      <div class="sub" id="header-sub">Money-Mule &amp; Layered Transaction Network Detection (IBM HI-Small)</div>
+    </div>
+    <div>
+      <span class="badge">Past-Only Graph Features (G1–G6) + XGBoost + SHAP</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="kpis" id="kpi-grid"></div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="benchmark">1. Model vs. Rule Benchmark</button>
+      <button class="tab-btn" data-tab="triage">2. Alert Triage &amp; SHAP Explainability</button>
+      <button class="tab-btn" data-tab="network">3. Money-Mule &amp; Layering Networks</button>
+    </div>
+
+    <!-- Tab 1: Benchmark -->
+    <div id="tab-benchmark" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>PR-AUC &amp; Recall@1% Comparison</h2>
+          <div id="benchmark-bars"></div>
+        </div>
+        <div class="card">
+          <h2>Key Takeaways for Investigators</h2>
+          <ul style="margin: 0; padding-left: 18px; color: var(--muted); font-size: 14px; line-height: 1.7;">
+            <li><strong style="color: var(--text);">Standalone rules flood analysts:</strong> <span id="rule-alert-count">59,415</span> alerts for only 139 true laundering hits (0.23% precision).</li>
+            <li><strong style="color: var(--text);">Graph + temporal features (M1) give 5.3x PR-AUC lift</strong> over basic transaction features (M0: 0.0491 &rarr; M1: 0.2593).</li>
+            <li><strong style="color: var(--text);">Top-1% triage catches ~59.4% of all laundering</strong> in the test split using M2, cutting manual review volume dramatically.</li>
+            <li><strong style="color: var(--text);">Strictly past-only (<code>ts &lt; t</code>):</strong> Zero future data leakage verified across all rolling Louvain snapshots and propagation hops.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Full Test-Split Metrics (3-Seed Mean)</h2>
+        <div style="overflow-x:auto;">
+          <table id="metrics-table"></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 2: Alert Triage -->
+    <div id="tab-triage" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Top-25 Flagged Test Transactions (M2)</h2>
+          <div class="controls">
+            <label style="font-size:13px; color:var(--muted);">Filter:</label>
+            <select id="alert-filter">
+              <option value="all">All Top 25 Alerts</option>
+              <option value="pos">Confirmed Laundering Only (Label = 1)</option>
+              <option value="rule">Triggered Rule Engine</option>
+            </select>
+          </div>
+          <div style="overflow-x:auto; max-height: 460px; overflow-y: auto;">
+            <table id="alerts-table"></table>
+          </div>
+        </div>
+        <div class="card">
+          <h2>SHAP Alert Explanation</h2>
+          <div id="shap-detail" class="empty">Click any transaction on the left to inspect its risk score and top SHAP feature drivers.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 3: Network Graph -->
+    <div id="tab-network" class="tab-panel">
+      <div class="card">
+        <h2>Detected Money-Mule Cycles &amp; Layering Chains</h2>
+        <div class="controls">
+          <select id="net-type">
+            <option value="cycles">Closed Cycles (CYCLE)</option>
+            <option value="chains">Layering Chains (LAYERING_CHAIN)</option>
+          </select>
+          <select id="net-index"></select>
+        </div>
+        <div id="net-meta" class="mono" style="margin-bottom: 10px; color: var(--muted);"></div>
+        <svg id="net-svg" class="net-svg" viewBox="0 0 900 360"></svg>
+        <div id="net-hops" style="margin-top: 14px; overflow-x:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../results/demo_data.js"></script>
+  <script>
+    const D = window.DEMO_DATA;
+    if (!D) {
+      document.body.innerHTML = "<div style='padding:40px;color:#fff'>Missing <code>results/demo_data.js</code>. Run <code>export_demo_data.py</code> first.</div>";
+      throw new Error("Missing DEMO_DATA");
+    }
+
+    // Header & KPIs
+    document.getElementById("header-sub").textContent =
+      `Window: ${D.summary.window} | Total Rows: ${D.summary.total_rows.toLocaleString()} | Test Rows: ${D.summary.test_rows.toLocaleString()} (${D.summary.test_positives} positives)`;
+
+    const m0 = D.model_metrics.find(m => m.model === "M0");
+    const m1 = D.model_metrics.find(m => m.model === "M1");
+    const m2 = D.model_metrics.find(m => m.model === "M2");
+    const anyRule = D.rule_metrics_test.find(r => r.rule === "ANY_RULE");
+    document.getElementById("rule-alert-count").textContent = Number(anyRule.alerts).toLocaleString();
+
+    const kpis = [
+      { label: "M2 Test PR-AUC", val: m2.pr_auc_mean.toFixed(4), hint: `${(m2.pr_auc_mean / m0.pr_auc_mean).toFixed(1)}x vs M0 baseline` },
+      { label: "M2 Precision", val: `${(m2.precision_mean * 100).toFixed(1)}%`, hint: `Up from ${(anyRule.precision * 100).toFixed(2)}% (Rules)` },
+      { label: "M2 Recall @ Top 1%", val: `${(m2.recall_at_1_0pct_mean * 100).toFixed(1)}%`, hint: `Top 1% alerts capture ~3/5 of laundering` },
+      { label: "M1 ROC-AUC", val: m1.roc_auc_mean.toFixed(4), hint: "Chronological split, zero leakage" },
+    ];
+    document.getElementById("kpi-grid").innerHTML = kpis.map(k => `
+      <div class="kpi">
+        <div class="label">${k.label}</div>
+        <div class="val">${k.val}</div>
+        <div class="hint">${k.hint}</div>
+      </div>
+    `).join("");
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Tab 1: Benchmark bars + table
+    const barItems = [
+      { name: "M0 (Basic G1) PR-AUC", val: m0.pr_auc_mean, max: 0.35, color: "#64748b" },
+      { name: "M1 (+Graph G1-G5) PR-AUC", val: m1.pr_auc_mean, max: 0.35, color: "#38bdf8" },
+      { name: "M2 (+Prop G1-G6) PR-AUC", val: m2.pr_auc_mean, max: 0.35, color: "#818cf8" },
+      { name: "M0 Recall@1%", val: m0.recall_at_1_0pct_mean, max: 1.0, color: "#64748b" },
+      { name: "M1 Recall@1%", val: m1.recall_at_1_0pct_mean, max: 1.0, color: "#38bdf8" },
+      { name: "M2 Recall@1%", val: m2.recall_at_1_0pct_mean, max: 1.0, color: "#10b981" },
+    ];
+    document.getElementById("benchmark-bars").innerHTML = barItems.map(b => `
+      <div class="bar-row">
+        <div>${b.name}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, (b.val / b.max) * 100).toFixed(1)}%; background:${b.color};"></div></div>
+        <div class="mono" style="text-align:right;">${(b.val * (b.max === 1 ? 100 : 1)).toFixed(b.max === 1 ? 1 : 4)}${b.max === 1 ? "%" : ""}</div>
+      </div>
+    `).join("");
+
+    const rowsHtml = [
+      `<tr><th>System</th><th>PR-AUC</th><th>ROC-AUC</th><th>Precision</th><th>Recall</th><th>F1</th><th>Recall@0.1%</th><th>Recall@1%</th></tr>`,
+      `<tr><td><strong>Rules (ANY_RULE)</strong></td><td>—</td><td>—</td><td>${(anyRule.precision*100).toFixed(2)}%</td><td>${(anyRule.recall*100).toFixed(2)}%</td><td>—</td><td>—</td><td>—</td></tr>`,
+      ...D.model_metrics.map(m => `
+        <tr>
+          <td><strong>${m.model}</strong></td>
+          <td class="mono">${m.pr_auc_mean.toFixed(4)}</td>
+          <td class="mono">${m.roc_auc_mean.toFixed(4)}</td>
+          <td class="mono">${(m.precision_mean*100).toFixed(2)}%</td>
+          <td class="mono">${(m.recall_mean*100).toFixed(2)}%</td>
+          <td class="mono">${m.minority_f1_mean.toFixed(4)}</td>
+          <td class="mono">${(m.recall_at_0_1pct_mean*100).toFixed(2)}%</td>
+          <td class="mono">${(m.recall_at_1_0pct_mean*100).toFixed(2)}%</td>
+        </tr>
+      `)
+    ].join("");
+    document.getElementById("metrics-table").innerHTML = rowsHtml;
+
+    // Tab 2: Alerts & SHAP
+    const alertsTable = document.getElementById("alerts-table");
+    const shapDetail = document.getElementById("shap-detail");
+    const alertFilter = document.getElementById("alert-filter");
+
+    function renderAlerts() {
+      const mode = alertFilter.value;
+      const list = D.top_alerts.filter(a => {
+        if (mode === "pos") return a.label === 1;
+        if (mode === "rule") return a.rules_hit !== "NONE";
+        return true;
+      });
+      alertsTable.innerHTML = [
+        `<tr><th>#</th><th>Timestamp</th><th>Route</th><th>Amount</th><th>M2 Score</th><th>Label</th></tr>`,
+        ...list.map(a => `
+          <tr class="clickable" data-tx="${a.tx_id}">
+            <td class="mono">${a.rank}</td>
+            <td class="mono">${a.timestamp}</td>
+            <td class="mono">${a.sender_id} &rarr; ${a.receiver_id}</td>
+            <td class="mono">$${a.amount_paid.toLocaleString(undefined, {maximumFractionDigits: 2})}</td>
+            <td class="mono"><strong>${a.m2_prob.toFixed(4)}</strong></td>
+            <td>${a.label === 1 ? '<span class="pill pill-pos">LAUNDERING</span>' : '<span class="pill pill-neg">NORMAL</span>'}</td>
+          </tr>
+        `)
+      ].join("");
+
+      alertsTable.querySelectorAll("tr.clickable").forEach(tr => {
+        tr.addEventListener("click", () => {
+          alertsTable.querySelectorAll("tr").forEach(r => r.classList.remove("selected"));
+          tr.classList.add("selected");
+          const a = D.top_alerts.find(x => String(x.tx_id) === tr.dataset.tx);
+          showShap(a);
+        });
+      });
+      if (list.length > 0) showShap(list[0]);
+    }
+
+    function showShap(a) {
+      const maxAbs = Math.max(...a.drivers.map(d => Math.abs(d.shap)), 0.001);
+      shapDetail.innerHTML = `
+        <div style="margin-bottom:12px;">
+          <div class="mono" style="color:var(--accent); font-size:13px;">TX #${a.tx_id} &bull; ${a.timestamp}</div>
+          <div style="font-size:14px; margin:4px 0;"><strong>${a.sender_id}</strong> &rarr; <strong>${a.receiver_id}</strong> ($${a.amount_paid.toLocaleString()} via ${a.payment_format})</div>
+          <div>
+            <span class="pill ${a.label === 1 ? 'pill-pos' : 'pill-neg'}">${a.label === 1 ? 'Confirmed Laundering' : 'Normal / Unlabeled'}</span>
+            <span class="pill pill-rule">Rules: ${a.rules_hit}</span>
+          </div>
+        </div>
+        <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">Top SHAP Drivers (Red = Increases Risk, Blue = Decreases Risk)</div>
+        ${a.drivers.map(d => {
+          const w = Math.min(100, (Math.abs(d.shap) / maxAbs) * 100).toFixed(1);
+          const pos = d.shap >= 0;
+          return `
+            <div class="shap-row">
+              <div class="mono" title="${d.feature}">${d.feature} = ${Number(d.value).toPrecision(3)}</div>
+              <div class="shap-bar-wrap"><div class="${pos ? 'shap-pos' : 'shap-neg'}" style="width:${w}%"></div></div>
+              <div class="mono" style="text-align:right; color:${pos ? '#fda4af' : '#7dd3fc'}">${d.shap >= 0 ? '+' : ''}${d.shap.toFixed(3)}</div>
+            </div>
+          `;
+        }).join("")}
+      `;
+    }
+    alertFilter.addEventListener("change", renderAlerts);
+    renderAlerts();
+
+    // Tab 3: Network Graph
+    const netType = document.getElementById("net-type");
+    const netIndex = document.getElementById("net-index");
+    const netSvg = document.getElementById("net-svg");
+    const netMeta = document.getElementById("net-meta");
+    const netHops = document.getElementById("net-hops");
+
+    function populateNetOptions() {
+      const items = D.networks[netType.value] || [];
+      netIndex.innerHTML = items.map((item, idx) => {
+        const tag = item.label === 1 ? " [LAUNDERING]" : "";
+        return `<option value="${idx}">#${idx + 1}: ${item.hop_count} hops${tag} (${item.timestamp})</option>`;
+      }).join("");
+      renderNetwork();
+    }
+
+    function renderNetwork() {
+      const items = D.networks[netType.value] || [];
+      const item = items[Number(netIndex.value) || 0];
+      if (!item) {
+        netSvg.innerHTML = "";
+        netMeta.textContent = "No exported subgraphs available.";
+        return;
+      }
+      const nodesSeq = item.accounts.split("->");
+      const amounts = item.amounts.split("|");
+      const timestamps = item.timestamps.split("|");
+      const uniqueNodes = [];
+      nodesSeq.forEach(n => { if (!uniqueNodes.includes(n)) uniqueNodes.push(n); });
+
+      const statusTag = item.label === 1 ? "CONFIRMED LAUNDERING" : "RULE ALERT";
+      netMeta.textContent = `[${statusTag}] Trigger TX #${item.tx_id} | Time: ${item.timestamp} | Hops: ${item.hop_count} | Path: ${item.accounts}`;
+
+      // Layout nodes in circle (for cycles) or horizontal/wavy line (for chains)
+      const W = 900, H = 360;
+      const pos = {};
+      if (netType.value === "cycles") {
+        const cx = W / 2, cy = H / 2, r = Math.min(130, 50 + uniqueNodes.length * 16);
+        uniqueNodes.forEach((n, i) => {
+          const ang = (2 * Math.PI * i) / uniqueNodes.length - Math.PI / 2;
+          pos[n] = { x: cx + r * Math.cos(ang), y: cy + r * Math.sin(ang) };
+        });
+      } else {
+        const pad = 95;
+        const step = (W - 2 * pad) / Math.max(1, uniqueNodes.length - 1);
+        uniqueNodes.forEach((n, i) => {
+          pos[n] = { x: pad + i * step, y: H / 2 + (i % 2 === 0 ? -42 : 42) };
+        });
+      }
+
+      let svgParts = [
+        `<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="32" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#38bdf8"/></marker></defs>`
+      ];
+
+      for (let i = 0; i < nodesSeq.length - 1; i++) {
+        const aId = nodesSeq[i], bId = nodesSeq[i + 1];
+        const u = pos[aId], v = pos[bId];
+        const amtNum = Number(amounts[i] || 0);
+        const amt = amtNum.toLocaleString(undefined, { maximumFractionDigits: amtNum < 100 ? 2 : 0 });
+        // Offset bidirectional or repeated edges using a quadratic Bezier curve
+        const hasReverse = nodesSeq.some((n, k) => k < nodesSeq.length - 1 && n === bId && nodesSeq[k + 1] === aId);
+        if (hasReverse) {
+          const dx = v.x - u.x, dy = v.y - u.y;
+          const len = Math.hypot(dx, dy) || 1;
+          const nx = -dy / len, ny = dx / len;
+          const cx = (u.x + v.x) / 2 + nx * 95, cy = (u.y + v.y) / 2 + ny * 95;
+          const lx = 0.25 * u.x + 0.5 * cx + 0.25 * v.x + nx * 14;
+          const ly = 0.25 * u.y + 0.5 * cy + 0.25 * v.y + ny * 14;
+          const anchor = Math.abs(nx) < 0.25 ? "middle" : (nx > 0 ? "start" : "end");
+          svgParts.push(`<path d="M ${u.x} ${u.y} Q ${cx} ${cy} ${v.x} ${v.y}" fill="none" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arrow)" opacity="0.85"/>`);
+          svgParts.push(`<text x="${lx}" y="${ly}" fill="#fcd34d" font-size="11" font-family="monospace" text-anchor="${anchor}">#${i+1}: $${amt}</text>`);
+        } else {
+          const mx = (u.x + v.x) / 2, my = (u.y + v.y) / 2 - 10;
+          svgParts.push(`<line x1="${u.x}" y1="${u.y}" x2="${v.x}" y2="${v.y}" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arrow)" opacity="0.85"/>`);
+          svgParts.push(`<text x="${mx}" y="${my}" fill="#fcd34d" font-size="11" font-family="monospace" text-anchor="middle">#${i+1}: $${amt}</text>`);
+        }
+      }
+
+      uniqueNodes.forEach((n, idx) => {
+        const p = pos[n];
+        const isOrigin = idx === 0;
+        svgParts.push(`<circle cx="${p.x}" cy="${p.y}" r="26" fill="${isOrigin ? '#f43f5e' : '#1e293b'}" stroke="${isOrigin ? '#fda4af' : '#38bdf8'}" stroke-width="2.5"/>`);
+        svgParts.push(`<text x="${p.x}" y="${p.y + 3}" fill="#ffffff" font-size="9.5" font-family="monospace" text-anchor="middle">${n.slice(0, 8)}</text>`);
+      });
+
+      netSvg.innerHTML = svgParts.join("");
+
+      const fmtTs = (raw) => {
+        const num = Number(raw);
+        if (Number.isFinite(num) && num > 1e9) {
+          return new Date(num * 1000).toISOString().replace("T", " ").slice(0, 19);
+        }
+        return raw || "";
+      };
+
+      netHops.innerHTML = `
+        <table>
+          <tr><th>Hop</th><th>From Account</th><th>To Account</th><th>Amount</th><th>Timestamp</th></tr>
+          ${Array.from({ length: nodesSeq.length - 1 }, (_, i) => `
+            <tr>
+              <td class="mono">#${i + 1}</td>
+              <td class="mono">${nodesSeq[i]}</td>
+              <td class="mono">${nodesSeq[i + 1]}</td>
+              <td class="mono">$${Number(amounts[i] || 0).toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2})}</td>
+              <td class="mono">${fmtTs(timestamps[i])}</td>
+            </tr>
+          `).join("")}
+        </table>
+      `;
+    }
+
+    netType.addEventListener("change", populateNetOptions);
+    netIndex.addEventListener("change", renderNetwork);
+    populateNetOptions();
+  </script>
+</body>
+</html>
