@@ -1,0 +1,190 @@
+"""Export top SHAP-explained alerts, detected money-mule subgraphs, and metrics for the zero-install dashboard."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import yaml
+
+from src.data import load_dataset_from_config
+from src.models import train_and_tune_xgboost
+from src.rules import run_rule_engine_and_structural_stats
+
+
+def main() -> None:
+    cfg = yaml.safe_load(Path("config.yaml").read_text(encoding="utf-8"))
+    out = Path(cfg.get("output_dir", "results"))
+    cache_path = Path((out / "feature_cache_path.txt").read_text(encoding="utf-8").strip())
+    meta = json.loads((out / "feature_cache_metadata.json").read_text(encoding="utf-8"))
+    groups = meta["feature_groups"]
+
+    print(f"Loading feature cache: {cache_path}", flush=True)
+    data = pd.read_parquet(cache_path)
+    m2_groups = ["G1", "G2", "G3", "G4"] + (["G5"] if groups.get("G5") else []) + ["G6"]
+    cols = [c for g in m2_groups for c in groups[g]]
+
+    train_mask = data.split.to_numpy() == "train"
+    val_mask = data.split.to_numpy() == "val"
+    test_mask = data.split.to_numpy() == "test"
+
+    y_all = data.label.to_numpy(dtype=np.int8)
+    y_train_full = y_all[train_mask]
+    y_val = y_all[val_mask]
+
+    npos = int(y_train_full.sum())
+    nneg = int(len(y_train_full) - npos)
+    neg_keep = min(nneg, 20 * npos)
+
+    seed = int(cfg.get("seeds", [42])[0])
+    rng = np.random.default_rng(seed)
+    pos_idx = np.flatnonzero(y_train_full == 1)
+    neg_idx = np.flatnonzero(y_train_full == 0)
+    sampled_neg = np.sort(rng.choice(neg_idx, size=neg_keep, replace=False)) if neg_keep < len(neg_idx) else neg_idx
+    selected = np.sort(np.concatenate([pos_idx, sampled_neg]))
+    y_sample = y_train_full[selected]
+
+    weight = np.ones(len(selected), dtype=np.float32)
+    weight[y_sample == 0] = nneg / max(1, len(sampled_neg))
+
+    X_train_all = data.loc[train_mask, cols].astype(np.float32, copy=False)
+    X_val = data.loc[val_mask, cols].astype(np.float32, copy=False)
+    X_test = data.loc[test_mask, cols].astype(np.float32, copy=False)
+
+    print("Training M2 (seed=42) for alert explanations...", flush=True)
+    xcfg = cfg.get("models", {}).get("xgboost", {})
+    model, params, threshold = train_and_tune_xgboost(
+        X_train_all.iloc[selected],
+        y_sample,
+        X_val,
+        y_val,
+        cfg_xgb=xcfg,
+        seed=seed,
+        sample_weight=weight,
+        full_train_class_counts=(npos, nneg),
+    )
+    test_prob = model.predict_proba(X_test)[:, 1]
+
+    # Top 25 highest-scoring test alerts
+    top_n = 25
+    top_local_idx = np.argsort(-test_prob)[:top_n]
+    X_sub = X_test.iloc[top_local_idx]
+    test_tx_ids = data.loc[test_mask, "tx_id"].to_numpy()[top_local_idx]
+
+    import shap  # type: ignore
+
+    explainer = shap.TreeExplainer(model)
+    sv = explainer.shap_values(X_sub)
+    if isinstance(sv, list):
+        sv = sv[-1]
+    shap_matrix = np.asarray(sv)
+
+    print("Loading raw window transactions and rule subgraphs...", flush=True)
+    df, _ = load_dataset_from_config(cfg, mode="sample")
+    rules_df, exported = run_rule_engine_and_structural_stats(
+        df,
+        cfg.get("rules", {}),
+        max_exported_cycles=5000,
+        max_exported_chains=5000,
+        include_reasons=True,
+    )
+
+    df_by_tx = df.set_index("tx_id")
+    rules_by_tx = rules_df.set_index(df["tx_id"])
+
+    alerts = []
+    for i, local_pos in enumerate(top_local_idx):
+        tx_id = int(test_tx_ids[i])
+        row = df_by_tx.loc[tx_id]
+        r_row = rules_by_tx.loc[tx_id]
+        vals = shap_matrix[i]
+        top_k = np.argsort(-np.abs(vals))[:6]
+        drivers = [
+            {
+                "feature": cols[j],
+                "value": float(X_sub.iloc[i, j]),
+                "shap": float(vals[j]),
+            }
+            for j in top_k
+        ]
+        alerts.append(
+            {
+                "rank": i + 1,
+                "tx_id": tx_id,
+                "timestamp": str(row["timestamp"]),
+                "sender_id": str(row["sender_id"]),
+                "receiver_id": str(row["receiver_id"]),
+                "amount_paid": float(row["amount_paid"]),
+                "payment_format": str(row["payment_format"]),
+                "label": int(row["label"]),
+                "m2_prob": round(float(test_prob[local_pos]), 6),
+                "threshold": round(float(threshold), 6),
+                "rules_hit": str(r_row["rule_reason"]) if r_row["rule_reason"] else "NONE",
+                "drivers": drivers,
+            }
+        )
+
+    # Pick diverse multi-hop cycle and layering chain examples (preferring confirmed positives and 3-6+ hops)
+    def pick_diverse(items: list[dict], limit: int = 8) -> list[dict]:
+        enriched = []
+        seen_paths: set[str] = set()
+        for item in items:
+            path = str(item.get("accounts", ""))
+            if not path or path in seen_paths:
+                continue
+            seen_paths.add(path)
+            lbl = int(df_by_tx.loc[int(item["tx_id"]), "label"])
+            enriched.append({**item, "label": lbl})
+        enriched.sort(key=lambda c: (c["label"], int(c.get("hop_count", 0))), reverse=True)
+        # Prefer one representative per (label, hop_count) first for diversity, then fill remaining slots
+        chosen: list[dict] = []
+        seen_buckets: set[tuple[int, int]] = set()
+        for c in enriched:
+            bucket = (c["label"], int(c.get("hop_count", 0)))
+            if bucket not in seen_buckets:
+                chosen.append(c)
+                seen_buckets.add(bucket)
+            if len(chosen) >= limit:
+                return chosen
+        chosen_ids = {c["tx_id"] for c in chosen}
+        for c in enriched:
+            if c["tx_id"] not in chosen_ids:
+                chosen.append(c)
+                if len(chosen) >= limit:
+                    break
+        return chosen
+
+    cycles = pick_diverse(exported.get("cycles", []), limit=8)
+    chains = pick_diverse(exported.get("chains", []), limit=8)
+
+    metrics_df = pd.read_csv(out / "metrics.csv")
+    rules_test_df = pd.read_csv(out / "rules_metrics_test.csv")
+
+    payload = {
+        "summary": {
+            "window": f"{cfg['data']['time_window']['start_day']} to {cfg['data']['time_window']['end_day']}",
+            "total_rows": int(meta["rows"]),
+            "test_rows": int(test_mask.sum()),
+            "test_positives": int(y_all[test_mask].sum()),
+            "m2_threshold": round(float(threshold), 6),
+            "m2_val_pr_auc": round(float(params["val_pr_auc"]), 6),
+        },
+        "model_metrics": metrics_df.to_dict(orient="records"),
+        "rule_metrics_test": rules_test_df.to_dict(orient="records"),
+        "top_alerts": alerts,
+        "networks": {
+            "cycles": cycles,
+            "chains": chains,
+        },
+    }
+
+    (out / "demo_data.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    (out / "demo_data.js").write_text(
+        "window.DEMO_DATA = " + json.dumps(payload) + ";\n", encoding="utf-8"
+    )
+    print(f"Wrote {out / 'demo_data.json'} and {out / 'demo_data.js'} ({len(alerts)} alerts, {len(cycles)} cycles, {len(chains)} chains).")
+
+
+if __name__ == "__main__":
+    main()

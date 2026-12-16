@@ -1,0 +1,10 @@
+model,seed,fit_and_tune_seconds,best_params
+M0,42,16.436494200024754,"{""max_depth"": 6, ""learning_rate"": 0.04, ""subsample"": 0.9, ""colsample_bytree"": 0.9, ""val_pr_auc"": 0.034332, ""val_best_f1"": 0.112895, ""threshold"": 0.804944, ""scale_pos_weight"": 824.7726}"
+M0,123,15.558283899968956,"{""max_depth"": 6, ""learning_rate"": 0.08, ""subsample"": 0.8, ""colsample_bytree"": 0.8, ""val_pr_auc"": 0.034462, ""val_best_f1"": 0.110765, ""threshold"": 0.872095, ""scale_pos_weight"": 824.7726}"
+M0,2024,32.146963500010315,"{""max_depth"": 6, ""learning_rate"": 0.08, ""subsample"": 0.8, ""colsample_bytree"": 0.8, ""val_pr_auc"": 0.038885, ""val_best_f1"": 0.112467, ""threshold"": 0.968758, ""scale_pos_weight"": 824.7726}"
+M1,42,73.21920549997594,"{""max_depth"": 6, ""learning_rate"": 0.04, ""subsample"": 0.9, ""colsample_bytree"": 0.9, ""val_pr_auc"": 0.27291, ""val_best_f1"": 0.34436, ""threshold"": 0.986985, ""scale_pos_weight"": 824.7726}"
+M1,123,84.42055579996668,"{""max_depth"": 6, ""learning_rate"": 0.04, ""subsample"": 0.9, ""colsample_bytree"": 0.9, ""val_pr_auc"": 0.316638, ""val_best_f1"": 0.377816, ""threshold"": 0.985642, ""scale_pos_weight"": 824.7726}"
+M1,2024,87.45179919997463,"{""max_depth"": 6, ""learning_rate"": 0.08, ""subsample"": 0.8, ""colsample_bytree"": 0.8, ""val_pr_auc"": 0.308584, ""val_best_f1"": 0.370642, ""threshold"": 0.991367, ""scale_pos_weight"": 824.7726}"
+M2,42,81.97502829995938,"{""max_depth"": 6, ""learning_rate"": 0.04, ""subsample"": 0.9, ""colsample_bytree"": 0.9, ""val_pr_auc"": 0.286914, ""val_best_f1"": 0.346278, ""threshold"": 0.985408, ""scale_pos_weight"": 824.7726}"
+M2,123,99.77000870002666,"{""max_depth"": 6, ""learning_rate"": 0.04, ""subsample"": 0.9, ""colsample_bytree"": 0.9, ""val_pr_auc"": 0.313598, ""val_best_f1"": 0.369912, ""threshold"": 0.985906, ""scale_pos_weight"": 824.7726}"
+M2,2024,79.36699180002324,"{""max_depth"": 6, ""learning_rate"": 0.08, ""subsample"": 0.8, ""colsample_bytree"": 0.8, ""val_pr_auc"": 0.302381, ""val_best_f1"": 0.365974, ""threshold"": 0.991825, ""scale_pos_weight"": 824.7726}"

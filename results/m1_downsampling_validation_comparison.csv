@@ -1,0 +1,3 @@
+training,val_pr_auc,full_minus_downsampled
+downsampled_20_to_1_seed42,0.27291,
+full_training_seed42,0.313391,0.04048099999999999

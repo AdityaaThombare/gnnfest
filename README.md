@@ -121,7 +121,34 @@ The cached training helper keeps all training positives and samples up to 20 neg
 
 ## Results
 
-**Results pending: no completed model run yet.** No model metrics are reported here.
+Completed cached-feature evaluation (`2022-09-03` through `2022-09-10`, `3,207,867` total rows; test split: `641,622` rows with `826` positives, base rate `0.1287%`) via `prepare_feature_cache.py` and `train_cached_models.py` (20:1 train-only negative downsampling with inverse-retention weights, 3-seed mean ± SD across seeds `42`, `123`, `2024`):
+
+| Model / Baseline | PR-AUC | ROC-AUC | Precision | Recall | Minority F1 | Recall @ Top 0.1% | Recall @ Top 1% |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **Standalone Rules (`ANY_RULE`)** | — | — | 0.23% (`0.002339`) | 16.83% (`0.168281`) | — | — | — |
+| **M0** (G1: 10 basic features) | 0.0491 ± 0.0049 | 0.9250 ± 0.0017 | 9.54% | 22.76% | 0.1339 | 7.06% | 40.40% |
+| **M1** (G1–G5: 61 features) | 0.2593 ± 0.0177 | **0.9679 ± 0.0031** | 27.10% | **32.73%** | **0.2964** | 27.04% | 58.64% |
+| **M2** (G1–G6: 66 features) | **0.2596 ± 0.0195** | 0.9634 ± 0.0077 | **27.99%** | 31.28% | 0.2930 | **27.20%** | **59.40%** |
+
+Key takeaways from the recorded outputs (`results/metrics.csv`, `results/rules_metrics_test.csv`):
+- **Standalone rules vs. ML:** `ANY_RULE` fired `59,415` test alerts for `139` true positives (`0.23%` precision). `CYCLE` was the most precise single rule (`9.09%` precision, `5.69%` recall, `70.6x` lift).
+- **Graph + temporal lift (`M0` → `M1`):** Adding strictly past account history, rule stats, cycle flags, and rolling Louvain communities increased test PR-AUC by **~5.3x** (`0.0491` → `0.2593`) and improved Recall@Top 1% from `40.40%` to `58.64%`.
+- **`M1` vs. `M2` (`G6` risk propagation):** `M2` nudged precision (`27.10%` → `27.99%`) and Recall@Top 1% (`58.64%` → `59.40%`), while the `PR-AUC` difference (`+0.000316`) remained within the 3-seed standard deviation (`0.019534`).
+- **Validation sensitivity checks:**
+  - Full-training `M1` (seed `42`, no negative downsampling) achieved `0.313391` validation PR-AUC vs. `0.272910` with 20:1 downsampling (`results/m1_downsampling_validation_comparison.csv`).
+  - Including `sensitivity_g1_day_of_week` in `M1` yielded validation PR-AUCs of `0.278777` (seed `42`), `0.316276` (seed `123`), and `0.310504` (seed `2024`) (`results/weekday_sensitivity_validation.csv`).
+
+### Investigator Dashboard (Zero-Install Demo)
+
+To inspect the benchmark, top-25 SHAP-explained alerts (`24` confirmed laundering among top `25` M2 test alerts), and multi-hop detected `CYCLE` / `LAYERING_CHAIN` subgraphs:
+
+```powershell
+.\.venv\Scripts\python.exe .\export_demo_data.py
+# Open dashboard/index.html directly, or serve locally:
+.\.venv\Scripts\python.exe -m http.server 8765
+```
+
+Then visit `http://localhost:8765/dashboard/index.html`.
 
 ## Known findings so far
 
@@ -145,7 +172,7 @@ The cached training helper keeps all training positives and samples up to 20 neg
 
 Use the configured seeds `42`, `123`, and `2024`, the committed `config.yaml`, and the dependency pins captured from Python 3.14.2. Do not compare runs if their data window, rule parameters, snapshot cadence, feature cache, or dependency versions differ.
 
-Measured build timings currently disagree: the earlier **failed** cache attempt computed communities in 1,102.05 seconds before a later error; an earlier **completed** cache report records 2,043.99 seconds for communities and 2,594.49 seconds overall; the **persistent-cache metadata** records 1,319.22 seconds for communities and 8,885.51 seconds overall. These are reported as provenance, not as a stable benchmark. No completed model timing or model score is available for this README.
+Measured build timings varied across runs: the current local `prepare_feature_cache.py` run completed in `1,507.8` seconds (`1,112.58` seconds for 31 rolling 6h community snapshots), and `train_cached_models.py` completed M0/M1/M2 across all 3 seeds plus validation sensitivity runs in ~17.7 minutes (`results/model_fit_log.csv`). Earlier runs in `results/report.md` showed different timings and should not be compared across machines without checking environment provenance.
 
 ## Citation and acknowledgments
 
@@ -159,6 +186,9 @@ Altman, Erik, et al. “Realistic Synthetic Financial Transactions for Anti-Mone
 ├── get_data.py
 ├── prepare_feature_cache.py
 ├── train_cached_models.py
+├── export_demo_data.py
+├── dashboard/
+│   └── index.html
 ├── audit_windows.py
 ├── benchmark_m1_fit.py
 ├── evaluate_full_window_rules.py
