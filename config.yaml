@@ -1,0 +1,85 @@
+data:
+  transactions_file: data/HI-Small_Trans.csv
+  patterns_file: data/HI-Small_Patterns.txt
+  sample_mode: time_window
+  time_window:
+    start_day: '2022-09-03'
+    end_day: '2022-09-10'
+    contiguous: true
+  train_ratio: 0.6
+  val_ratio: 0.2
+  test_ratio: 0.2
+seeds:
+- 42
+- 123
+- 2024
+graph:
+  community_method: louvain
+  snapshot_interval_hours: 6
+  full_run_snapshot_interval_hours: 24
+  min_snapshot_edges: 5
+  community_flagging:
+    min_size: 3
+    min_density: 0.2
+    min_internal_flow_ratio: 0.5
+    min_rule_alert_share: 0.1
+rules:
+  cycle:
+    max_length: 6
+    window_hours: 72
+  rapid_pass_through:
+    window_hours: 6
+    min_ratio: 4.0
+    min_received_amount: 10000.0
+  fan_in_fan_out_hub:
+    window_hours: 24
+    min_distinct_senders: 50
+    min_distinct_receivers: 50
+  layering_chain:
+    min_hops: 3
+    max_gap_minutes: 4320
+    max_depth_cap: 12
+    amount_tolerance: 0.1
+features:
+  windows_hours:
+  - 1
+  - 24
+  - 168
+  include_g5_communities: true
+propagation:
+  decay_factor: 0.5
+  max_hops: 3
+  window_hours: 168
+  seed_weight: 1.0
+models:
+  combiner_mode: xgboost
+  xgboost:
+    n_estimators: 250
+    early_stopping_rounds: 25
+    param_grid:
+    - max_depth: 4
+      learning_rate: 0.08
+      subsample: 0.8
+      colsample_bytree: 0.8
+    - max_depth: 6
+      learning_rate: 0.08
+      subsample: 0.8
+      colsample_bytree: 0.8
+    - max_depth: 6
+      learning_rate: 0.04
+      subsample: 0.9
+      colsample_bytree: 0.9
+  multi_gnn:
+    enabled: true
+    repo_url: https://github.com/IBM/Multi-GNN.git
+    repo_dir: .multi_gnn_repo
+    venv_dir: .venv_multignn
+    timeout_seconds: 180
+evaluation:
+  top_k_fractions:
+  - 0.001
+  - 0.01
+  num_alert_explanations: 15
+  max_exported_cycles: 50000
+  max_exported_chains: 50000
+output_dir: results

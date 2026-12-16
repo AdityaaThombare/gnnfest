@@ -1,0 +1,28 @@
+# Local Python environments and interpreter/test caches
+.venv/
+.venv_multignn/
+__pycache__/
+.pytest_cache/
+.cache/
+
+# Local data, credentials, and secrets
+data/
+.env
+*.env
+kaggle.json
+
+# Generated datasets and logs
+*.parquet
+*.csv
+*.log
+*.err
+cache/
+results/cache/
+
+# Keep the small results CSVs as reviewable outputs; data/ remains ignored.
+!results/*.csv
+
+results/feature_cache_path.txt
+results/feature_cache_metadata.json
+config.local.yaml
+cache/

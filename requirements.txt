@@ -1,0 +1,11 @@
+# Runtime dependencies, pinned from the project's Python 3.14.2 environment.
+numpy==2.4.2
+pandas==2.3.3
+PyYAML==6.0.3
+networkx==3.6.1
+matplotlib==3.10.8
+scikit-learn==1.8.0
+xgboost==3.2.0
+psutil==7.2.2
+pyarrow==26.0.0
+zstandard==0.25.0

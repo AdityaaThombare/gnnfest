@@ -1,0 +1,22 @@
+{
+  "cycle": {
+    "max_length": 6,
+    "window_hours": 72
+  },
+  "rapid_pass_through": {
+    "window_hours": 6,
+    "min_ratio": 1.5,
+    "min_received_amount": 10000.0
+  },
+  "fan_in_fan_out_hub": {
+    "window_hours": 24,
+    "min_distinct_senders": 3,
+    "min_distinct_receivers": 3
+  },
+  "layering_chain": {
+    "min_hops": 3,
+    "max_gap_minutes": 4320,
+    "max_depth_cap": 12,
+    "amount_tolerance": 0.1
+  }
+}
