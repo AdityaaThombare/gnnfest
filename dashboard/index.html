@@ -27,7 +27,7 @@
       line-height: 1.5;
     }
     header {
-      padding: 20px 28px;
+      padding: 18px 28px;
       border-bottom: 1px solid var(--border);
       background: linear-gradient(135deg, #0f172a 0%, #16223f 100%);
       display: flex;
@@ -48,35 +48,42 @@
       color: var(--accent);
       border: 1px solid rgba(56, 189, 248, 0.3);
     }
-    .container { max-width: 1320px; margin: 0 auto; padding: 22px 24px 48px; }
+    .disclaimer-bar {
+      background: rgba(245, 158, 11, 0.12);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      padding: 9px 28px;
+      font-size: 12.5px;
+    }
+    .container { max-width: 1320px; margin: 0 auto; padding: 20px 24px 48px; }
     .kpis {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 14px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
     .kpi {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 16px 18px;
+      padding: 15px 18px;
     }
     .kpi .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
-    .kpi .val { font-size: 26px; font-weight: 700; margin: 6px 0 2px; color: #fff; }
+    .kpi .val { font-size: 25px; font-weight: 700; margin: 5px 0 2px; color: #fff; }
     .kpi .hint { font-size: 12px; color: var(--ok); }
     .tabs {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       flex-wrap: wrap;
     }
     .tab-btn {
       background: transparent;
       border: none;
       color: var(--muted);
-      padding: 10px 16px;
-      font-size: 14px;
+      padding: 10px 14px;
+      font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
       border-bottom: 2px solid transparent;
@@ -97,10 +104,11 @@
     .grid-2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; }
     @media (max-width: 980px) { .grid-2 { grid-template-columns: 1fr; } }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-weight: 600; font-size: 11.5px; text-transform: uppercase; }
     tr.clickable { cursor: pointer; }
     tr.clickable:hover, tr.selected { background: var(--panel-2); }
+    tr.row-changed { background: rgba(245, 158, 11, 0.14); }
     .pill {
       display: inline-block;
       padding: 2px 8px;
@@ -111,21 +119,35 @@
     .pill-pos { background: rgba(244, 63, 94, 0.18); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.35); }
     .pill-neg { background: rgba(148, 163, 184, 0.14); color: var(--muted); border: 1px solid var(--border); }
     .pill-rule { background: rgba(245, 158, 11, 0.15); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.3); }
-    .bar-row { display: grid; grid-template-columns: 130px 1fr 70px; align-items: center; gap: 10px; margin: 9px 0; font-size: 13px; }
+    .pill-new { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .bar-row { display: grid; grid-template-columns: 150px 1fr 75px; align-items: center; gap: 10px; margin: 9px 0; font-size: 13px; }
     .bar-track { height: 12px; background: #0d1426; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
     .bar-fill { height: 100%; border-radius: 999px; }
-    .shap-row { display: grid; grid-template-columns: 190px 1fr 70px; align-items: center; gap: 10px; margin: 8px 0; font-size: 12px; }
+    .shap-row { display: grid; grid-template-columns: 195px 1fr 70px; align-items: center; gap: 10px; margin: 8px 0; font-size: 12px; }
     .shap-bar-wrap { position: relative; height: 14px; background: #0d1426; border-radius: 6px; overflow: hidden; border: 1px solid var(--border); }
     .shap-pos { background: var(--danger); height: 100%; }
     .shap-neg { background: var(--accent); height: 100%; }
     .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
-    select, input {
+    select, input, button.btn {
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 7px 11px;
       font-size: 13px;
+    }
+    button.btn { cursor: pointer; font-weight: 600; }
+    button.btn:hover { border-color: var(--accent); color: var(--accent); }
+    button.btn-primary { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.45); color: #7dd3fc; }
+    button.btn-danger { background: rgba(244, 63, 94, 0.15); border-color: rgba(244, 63, 94, 0.4); color: #fda4af; padding: 3px 8px; font-size: 11px; }
+    .notice-box {
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+      font-size: 13px;
+      margin-bottom: 14px;
     }
     svg.net-svg {
       width: 100%;
@@ -135,7 +157,7 @@
       border-radius: 10px;
     }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
-    .empty { color: var(--muted); font-size: 13px; padding: 16px 0; }
+    .empty { color: var(--muted); font-size: 13px; padding: 14px 0; }
   </style>
 </head>
 <body>
@@ -149,13 +171,20 @@
     </div>
   </header>
 
+  <div class="disclaimer-bar">
+    <strong>Dataset &amp; Scope Notice:</strong> This dashboard displays <strong>precomputed results on synthetic test data</strong> (IBM AML HI-Small, Sep 3–10, 2022).
+    "Confirmed laundering" refers to synthetic dataset labels (<code>Is Laundering = 1</code>). This is an offline evaluation prototype, <strong>not real-time detection on real bank data</strong>.
+  </div>
+
   <div class="container">
     <div class="kpis" id="kpi-grid"></div>
 
     <div class="tabs">
       <button class="tab-btn active" data-tab="benchmark">1. Model vs. Rule Benchmark</button>
-      <button class="tab-btn" data-tab="triage">2. Alert Triage &amp; SHAP Explainability</button>
-      <button class="tab-btn" data-tab="network">3. Money-Mule &amp; Layering Networks</button>
+      <button class="tab-btn" data-tab="triage">2. Ranked Alert Queue &amp; SHAP</button>
+      <button class="tab-btn" data-tab="network">3. Cycles &amp; Layering Chains</button>
+      <button class="tab-btn" data-tab="communities">4. Flagged Communities</button>
+      <button class="tab-btn" data-tab="sandbox">5. Live Sandbox (Rules + Prop)</button>
     </div>
 
     <!-- Tab 1: Benchmark -->
@@ -167,33 +196,37 @@
         </div>
         <div class="card">
           <h2>Key Takeaways for Investigators</h2>
-          <ul style="margin: 0; padding-left: 18px; color: var(--muted); font-size: 14px; line-height: 1.7;">
-            <li><strong style="color: var(--text);">Standalone rules flood analysts:</strong> <span id="rule-alert-count">59,415</span> alerts for only 139 true laundering hits (0.23% precision).</li>
+          <ul style="margin: 0; padding-left: 18px; color: var(--muted); font-size: 13.5px; line-height: 1.7;">
+            <li><strong style="color: var(--text);">Standalone rules flood analysts:</strong> <span id="rule-alert-count">59,415</span> alerts for 139 true laundering hits (0.23% precision).</li>
             <li><strong style="color: var(--text);">Graph + temporal features (M1) give 5.3x PR-AUC lift</strong> over basic transaction features (M0: 0.0491 &rarr; M1: 0.2593).</li>
-            <li><strong style="color: var(--text);">Top-1% triage catches ~59.4% of all laundering</strong> in the test split using M2, cutting manual review volume dramatically.</li>
-            <li><strong style="color: var(--text);">Strictly past-only (<code>ts &lt; t</code>):</strong> Zero future data leakage verified across all rolling Louvain snapshots and propagation hops.</li>
+            <li><strong style="color: var(--text);">G6 propagation (M2) shows no significant PR-AUC gain</strong> over M1 (+0.0003, within 3-seed SD).</li>
+            <li><strong style="color: var(--text);">Top-1% triage catches ~59.4% of laundering</strong> in the test split using M2, cutting manual review volume dramatically.</li>
+            <li><strong style="color: var(--text);">Strictly past-only (<code>ts &lt; t</code>):</strong> Zero future data leakage across rolling Louvain snapshots and rules.</li>
           </ul>
         </div>
       </div>
 
       <div class="card">
         <h2>Full Test-Split Metrics (3-Seed Mean)</h2>
-        <div style="overflow-x:auto;">
-          <table id="metrics-table"></table>
-        </div>
+        <div style="overflow-x:auto;"><table id="metrics-table"></table></div>
+      </div>
+
+      <div class="card" id="ci-card" style="display:none;">
+        <h2>Bootstrap 95% Confidence Intervals (1,000 Test Resamples)</h2>
+        <div style="overflow-x:auto;"><table id="ci-table"></table></div>
       </div>
     </div>
 
-    <!-- Tab 2: Alert Triage -->
+    <!-- Tab 2: Ranked Alert Queue -->
     <div id="tab-triage" class="tab-panel">
       <div class="grid-2">
         <div class="card">
-          <h2>Top-25 Flagged Test Transactions (M2)</h2>
+          <h2>Ranked Alert Queue (Top-25 Test Alerts, M2)</h2>
           <div class="controls">
             <label style="font-size:13px; color:var(--muted);">Filter:</label>
             <select id="alert-filter">
               <option value="all">All Top 25 Alerts</option>
-              <option value="pos">Confirmed Laundering Only (Label = 1)</option>
+              <option value="pos">Dataset Label = 1 Only</option>
               <option value="rule">Triggered Rule Engine</option>
             </select>
           </div>
@@ -202,13 +235,13 @@
           </div>
         </div>
         <div class="card">
-          <h2>SHAP Alert Explanation</h2>
-          <div id="shap-detail" class="empty">Click any transaction on the left to inspect its risk score and top SHAP feature drivers.</div>
+          <h2>Per-Alert Explanation (Rules Hit + SHAP)</h2>
+          <div id="shap-detail" class="empty">Click any transaction on the left to inspect its risk score, rules hit, and top SHAP feature drivers.</div>
         </div>
       </div>
     </div>
 
-    <!-- Tab 3: Network Graph -->
+    <!-- Tab 3: Cycles & Layering Chains + Case Report Export -->
     <div id="tab-network" class="tab-panel">
       <div class="card">
         <h2>Detected Money-Mule Cycles &amp; Layering Chains</h2>
@@ -218,15 +251,75 @@
             <option value="chains">Layering Chains (LAYERING_CHAIN)</option>
           </select>
           <select id="net-index"></select>
+          <button class="btn btn-primary" id="export-case-html">Export Case Report (HTML)</button>
+          <button class="btn" id="export-case-csv">Export Ring (CSV)</button>
         </div>
         <div id="net-meta" class="mono" style="margin-bottom: 10px; color: var(--muted);"></div>
         <svg id="net-svg" class="net-svg" viewBox="0 0 900 360"></svg>
         <div id="net-hops" style="margin-top: 14px; overflow-x:auto;"></div>
       </div>
     </div>
+
+    <!-- Tab 4: Flagged Communities -->
+    <div id="tab-communities" class="tab-panel">
+      <div class="card">
+        <h2>Past-Only Rolling Snapshot Communities (Test Split)</h2>
+        <div id="comm-summary" class="mono" style="margin-bottom:12px; color:var(--muted);"></div>
+        <div style="overflow-x:auto; max-height: 480px; overflow-y: auto;">
+          <table id="comm-table"></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 5: Live Sandbox -->
+    <div id="tab-sandbox" class="tab-panel">
+      <div class="notice-box">
+        <strong>Live Browser Sandbox:</strong> <strong>Rules and propagation only; the trained XGBoost model is not used here.</strong>
+        Runs 100% locally in your browser using the JS port of <code>src/rules.py</code> (<code>CYCLE</code>, <code>RAPID_PASS_THROUGH</code>, <code>FAN_IN_FAN_OUT_HUB</code>, <code>LAYERING_CHAIN</code>) and hop-decayed risk propagation (<code>decay=0.5</code>, <code>max_hops=3</code>).
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>1. Scenario &amp; Transfer Builder</h2>
+          <div class="controls">
+            <label style="font-size:13px; color:var(--muted);">Preset:</label>
+            <button class="btn btn-primary" id="preset-circular">Circular Flow</button>
+            <button class="btn btn-primary" id="preset-chain">Layering Chain</button>
+            <button class="btn btn-primary" id="preset-hub">Mule Hub</button>
+            <button class="btn" id="sandbox-clear">Clear</button>
+          </div>
+          <div id="preset-desc" class="empty" style="padding: 0 0 10px;"></div>
+
+          <div class="controls" style="background: #0d1426; padding: 10px; border-radius: 8px; border: 1px solid var(--border);">
+            <input id="sb-sender" type="text" placeholder="Sender (e.g. MULE_A)" style="width:130px;" />
+            <input id="sb-receiver" type="text" placeholder="Receiver (e.g. MULE_B)" style="width:130px;" />
+            <input id="sb-amount" type="number" placeholder="Amount" value="10000" style="width:105px;" />
+            <input id="sb-time" type="text" placeholder="YYYY-MM-DD HH:MM" value="2022-09-10 12:00" style="width:155px;" />
+            <button class="btn btn-primary" id="sb-add">Add &amp; Re-Run</button>
+          </div>
+
+          <div style="overflow-x:auto; max-height: 320px; overflow-y: auto;">
+            <table id="sb-tx-table"></table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>2. Rule Alerts &amp; What Changed</h2>
+          <div id="sb-diff-banner" class="mono" style="margin-bottom:10px; color:var(--ok);"></div>
+          <div style="overflow-x:auto; max-height: 260px; overflow-y: auto; margin-bottom: 16px;">
+            <table id="sb-alerts-table"></table>
+          </div>
+          <h2>3. Propagated Account Risk (Decay = 0.5 / hop)</h2>
+          <div style="overflow-x:auto; max-height: 220px; overflow-y: auto;">
+            <table id="sb-prop-table"></table>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script src="../results/demo_data.js"></script>
+  <script src="sandbox_engine.js"></script>
   <script>
     const D = window.DEMO_DATA;
     if (!D) {
@@ -268,7 +361,7 @@
       });
     });
 
-    // Tab 1: Benchmark bars + table
+    // Tab 1: Benchmark bars + table + optional CIs
     const barItems = [
       { name: "M0 (Basic G1) PR-AUC", val: m0.pr_auc_mean, max: 0.35, color: "#64748b" },
       { name: "M1 (+Graph G1-G5) PR-AUC", val: m1.pr_auc_mean, max: 0.35, color: "#38bdf8" },
@@ -285,7 +378,7 @@
       </div>
     `).join("");
 
-    const rowsHtml = [
+    document.getElementById("metrics-table").innerHTML = [
       `<tr><th>System</th><th>PR-AUC</th><th>ROC-AUC</th><th>Precision</th><th>Recall</th><th>F1</th><th>Recall@0.1%</th><th>Recall@1%</th></tr>`,
       `<tr><td><strong>Rules (ANY_RULE)</strong></td><td>—</td><td>—</td><td>${(anyRule.precision*100).toFixed(2)}%</td><td>${(anyRule.recall*100).toFixed(2)}%</td><td>—</td><td>—</td><td>—</td></tr>`,
       ...D.model_metrics.map(m => `
@@ -301,9 +394,24 @@
         </tr>
       `)
     ].join("");
-    document.getElementById("metrics-table").innerHTML = rowsHtml;
 
-    // Tab 2: Alerts & SHAP
+    if (D.bootstrap_ci && D.bootstrap_ci.length > 0) {
+      document.getElementById("ci-card").style.display = "block";
+      document.getElementById("ci-table").innerHTML = [
+        `<tr><th>Model</th><th>PR-AUC</th><th>PR-AUC 95% CI</th><th>Recall@1%</th><th>Recall@1% 95% CI</th></tr>`,
+        ...D.bootstrap_ci.map(c => `
+          <tr>
+            <td class="mono"><strong>${c.model}</strong></td>
+            <td class="mono">${Number(c.pr_auc_point).toFixed(4)}</td>
+            <td class="mono">[${Number(c.pr_auc_ci95_low).toFixed(4)}, ${Number(c.pr_auc_ci95_high).toFixed(4)}]</td>
+            <td class="mono">${(Number(c.recall_at_1pct_point)*100).toFixed(2)}%</td>
+            <td class="mono">[${(Number(c.recall_at_1pct_ci95_low)*100).toFixed(2)}%, ${(Number(c.recall_at_1pct_ci95_high)*100).toFixed(2)}%]</td>
+          </tr>
+        `)
+      ].join("");
+    }
+
+    // Tab 2: Ranked Alert Queue & SHAP
     const alertsTable = document.getElementById("alerts-table");
     const shapDetail = document.getElementById("shap-detail");
     const alertFilter = document.getElementById("alert-filter");
@@ -316,15 +424,15 @@
         return true;
       });
       alertsTable.innerHTML = [
-        `<tr><th>#</th><th>Timestamp</th><th>Route</th><th>Amount</th><th>M2 Score</th><th>Label</th></tr>`,
+        `<tr><th>Rank</th><th>Timestamp</th><th>Route</th><th>Amount</th><th>M2 Score</th><th>Dataset Label</th></tr>`,
         ...list.map(a => `
           <tr class="clickable" data-tx="${a.tx_id}">
-            <td class="mono">${a.rank}</td>
+            <td class="mono">#${a.rank}</td>
             <td class="mono">${a.timestamp}</td>
             <td class="mono">${a.sender_id} &rarr; ${a.receiver_id}</td>
             <td class="mono">$${a.amount_paid.toLocaleString(undefined, {maximumFractionDigits: 2})}</td>
             <td class="mono"><strong>${a.m2_prob.toFixed(4)}</strong></td>
-            <td>${a.label === 1 ? '<span class="pill pill-pos">LAUNDERING</span>' : '<span class="pill pill-neg">NORMAL</span>'}</td>
+            <td>${a.label === 1 ? '<span class="pill pill-pos">LABEL = 1</span>' : '<span class="pill pill-neg">LABEL = 0</span>'}</td>
           </tr>
         `)
       ].join("");
@@ -344,10 +452,10 @@
       const maxAbs = Math.max(...a.drivers.map(d => Math.abs(d.shap)), 0.001);
       shapDetail.innerHTML = `
         <div style="margin-bottom:12px;">
-          <div class="mono" style="color:var(--accent); font-size:13px;">TX #${a.tx_id} &bull; ${a.timestamp}</div>
+          <div class="mono" style="color:var(--accent); font-size:13px;">Rank #${a.rank} &bull; TX #${a.tx_id} &bull; ${a.timestamp}</div>
           <div style="font-size:14px; margin:4px 0;"><strong>${a.sender_id}</strong> &rarr; <strong>${a.receiver_id}</strong> ($${a.amount_paid.toLocaleString()} via ${a.payment_format})</div>
           <div>
-            <span class="pill ${a.label === 1 ? 'pill-pos' : 'pill-neg'}">${a.label === 1 ? 'Confirmed Laundering' : 'Normal / Unlabeled'}</span>
+            <span class="pill ${a.label === 1 ? 'pill-pos' : 'pill-neg'}">${a.label === 1 ? 'Confirmed Laundering (Dataset Label)' : 'Negative (Dataset Label = 0)'}</span>
             <span class="pill pill-rule">Rules: ${a.rules_hit}</span>
           </div>
         </div>
@@ -368,28 +476,41 @@
     alertFilter.addEventListener("change", renderAlerts);
     renderAlerts();
 
-    // Tab 3: Network Graph
+    // Tab 3: Cycles & Layering Chains + Case Export
     const netType = document.getElementById("net-type");
     const netIndex = document.getElementById("net-index");
     const netSvg = document.getElementById("net-svg");
     const netMeta = document.getElementById("net-meta");
     const netHops = document.getElementById("net-hops");
 
+    function fmtTs(raw) {
+      const num = Number(raw);
+      if (Number.isFinite(num) && num > 1e9) {
+        return new Date(num * 1000).toISOString().replace("T", " ").slice(0, 19);
+      }
+      return raw || "";
+    }
+
+    function getSelectedRing() {
+      const items = D.networks[netType.value] || [];
+      return items[Number(netIndex.value) || 0] || null;
+    }
+
     function populateNetOptions() {
       const items = D.networks[netType.value] || [];
       netIndex.innerHTML = items.map((item, idx) => {
-        const tag = item.label === 1 ? " [LAUNDERING]" : "";
+        const tag = item.label === 1 ? " [LABEL=1]" : "";
         return `<option value="${idx}">#${idx + 1}: ${item.hop_count} hops${tag} (${item.timestamp})</option>`;
       }).join("");
       renderNetwork();
     }
 
     function renderNetwork() {
-      const items = D.networks[netType.value] || [];
-      const item = items[Number(netIndex.value) || 0];
+      const item = getSelectedRing();
       if (!item) {
         netSvg.innerHTML = "";
         netMeta.textContent = "No exported subgraphs available.";
+        netHops.innerHTML = "";
         return;
       }
       const nodesSeq = item.accounts.split("->");
@@ -398,10 +519,9 @@
       const uniqueNodes = [];
       nodesSeq.forEach(n => { if (!uniqueNodes.includes(n)) uniqueNodes.push(n); });
 
-      const statusTag = item.label === 1 ? "CONFIRMED LAUNDERING" : "RULE ALERT";
+      const statusTag = item.label === 1 ? "CONFIRMED LAUNDERING (DATASET LABEL)" : "RULE ALERT";
       netMeta.textContent = `[${statusTag}] Trigger TX #${item.tx_id} | Time: ${item.timestamp} | Hops: ${item.hop_count} | Path: ${item.accounts}`;
 
-      // Layout nodes in circle (for cycles) or horizontal/wavy line (for chains)
       const W = 900, H = 360;
       const pos = {};
       if (netType.value === "cycles") {
@@ -427,7 +547,6 @@
         const u = pos[aId], v = pos[bId];
         const amtNum = Number(amounts[i] || 0);
         const amt = amtNum.toLocaleString(undefined, { maximumFractionDigits: amtNum < 100 ? 2 : 0 });
-        // Offset bidirectional or repeated edges using a quadratic Bezier curve
         const hasReverse = nodesSeq.some((n, k) => k < nodesSeq.length - 1 && n === bId && nodesSeq[k + 1] === aId);
         if (hasReverse) {
           const dx = v.x - u.x, dy = v.y - u.y;
@@ -454,15 +573,6 @@
       });
 
       netSvg.innerHTML = svgParts.join("");
-
-      const fmtTs = (raw) => {
-        const num = Number(raw);
-        if (Number.isFinite(num) && num > 1e9) {
-          return new Date(num * 1000).toISOString().replace("T", " ").slice(0, 19);
-        }
-        return raw || "";
-      };
-
       netHops.innerHTML = `
         <table>
           <tr><th>Hop</th><th>From Account</th><th>To Account</th><th>Amount</th><th>Timestamp</th></tr>
@@ -479,9 +589,182 @@
       `;
     }
 
+    function downloadText(filename, text, mime) {
+      const blob = new Blob([text], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("export-case-csv").addEventListener("click", () => {
+      const item = getSelectedRing();
+      if (!item) return;
+      const nodesSeq = item.accounts.split("->");
+      const amounts = item.amounts.split("|");
+      const timestamps = item.timestamps.split("|");
+      const lines = ["hop,trigger_tx_id,pattern_kind,from_account,to_account,amount,timestamp,dataset_label"];
+      for (let i = 0; i < nodesSeq.length - 1; i++) {
+        lines.push([i + 1, item.tx_id, netType.value, nodesSeq[i], nodesSeq[i + 1], amounts[i] || "", fmtTs(timestamps[i]), item.label].join(","));
+      }
+      downloadText(`case_ring_tx_${item.tx_id}.csv`, lines.join("\n"), "text/csv");
+    });
+
+    document.getElementById("export-case-html").addEventListener("click", () => {
+      const item = getSelectedRing();
+      if (!item) return;
+      const nodesSeq = item.accounts.split("->");
+      const amounts = item.amounts.split("|");
+      const timestamps = item.timestamps.split("|");
+      const rows = Array.from({ length: nodesSeq.length - 1 }, (_, i) =>
+        `<tr><td>${i + 1}</td><td>${nodesSeq[i]}</td><td>${nodesSeq[i + 1]}</td><td>$${Number(amounts[i] || 0).toFixed(2)}</td><td>${fmtTs(timestamps[i])}</td></tr>`
+      ).join("");
+      const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>AML Case Report TX ${item.tx_id}</title>` +
+        `<style>body{font-family:sans-serif;max-width:860px;margin:28px auto;color:#111}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccc;padding:8px;text-align:left}</style></head>` +
+        `<body><h1>FT-04 AML Case Report — Trigger TX #${item.tx_id}</h1>` +
+        `<p><strong>Notice:</strong> Precomputed synthetic test data (IBM AML HI-Small, ${D.summary.window}). Dataset label = ${item.label}.</p>` +
+        `<p><strong>Structure:</strong> ${netType.value} | <strong>Hops:</strong> ${item.hop_count} | <strong>Timestamp:</strong> ${item.timestamp}</p>` +
+        `<p><strong>Path:</strong> <code>${item.accounts}</code></p>` +
+        `<table><tr><th>Hop</th><th>From</th><th>To</th><th>Amount</th><th>Timestamp</th></tr>${rows}</table></body></html>`;
+      downloadText(`case_report_tx_${item.tx_id}.html`, html, "text/html");
+    });
+
     netType.addEventListener("change", populateNetOptions);
     netIndex.addEventListener("change", renderNetwork);
     populateNetOptions();
+
+    // Tab 4: Flagged Communities
+    const commSumEl = document.getElementById("comm-summary");
+    const commTableEl = document.getElementById("comm-table");
+    if (D.communities_flagged && D.communities_flagged.length > 0) {
+      const s = D.community_flagging_summary || {};
+      commSumEl.textContent =
+        `Evaluated past-only communities: ${s.num_communities_evaluated || D.communities_flagged.length} | ` +
+        `Flagged: ${s.num_flagged ?? "?"} | Illicit communities: ${s.num_illicit_communities ?? "?"} | ` +
+        `Precision: ${((s.community_precision || 0) * 100).toFixed(2)}% | Recall: ${((s.community_recall || 0) * 100).toFixed(2)}% | ` +
+        `Illicit TX capture rate: ${((s.illicit_tx_capture_rate || 0) * 100).toFixed(2)}%`;
+      commTableEl.innerHTML = [
+        `<tr><th>Community</th><th>Size</th><th>Density</th><th>Internal Flow</th><th>External Flow</th><th>Int. Ratio</th><th>Rule Share</th><th>Illicit TXs</th><th>Status</th></tr>`,
+        ...D.communities_flagged.map(c => `
+          <tr>
+            <td class="mono">${c.community_id}</td>
+            <td class="mono">${c.size}</td>
+            <td class="mono">${Number(c.density).toFixed(3)}</td>
+            <td class="mono">$${Number(c.internal_flow).toLocaleString()}</td>
+            <td class="mono">$${Number(c.external_flow).toLocaleString()}</td>
+            <td class="mono">${(Number(c.internal_flow_ratio)*100).toFixed(1)}%</td>
+            <td class="mono">${(Number(c.rule_alert_share)*100).toFixed(1)}%</td>
+            <td class="mono">${c.illicit_tx_count}</td>
+            <td>${c.flagged === 1 ? '<span class="pill pill-pos">FLAGGED</span>' : '<span class="pill pill-neg">UNFLAGGED</span>'}</td>
+          </tr>
+        `)
+      ].join("");
+    } else {
+      commSumEl.textContent = "No community flagging export in demo_data.js yet (run run_phase1_structures.py + export_demo_data.py).";
+    }
+
+    // Tab 5: Live Sandbox (Browser-only Rules + Propagation)
+    const SE = window.SandboxEngine;
+    let sbTransfers = [];
+    let prevAlertMap = new Map();
+
+    function loadPreset(key) {
+      const p = SE.PRESETS[key];
+      sbTransfers = p.transfers.map(t => Object.assign({}, t));
+      prevAlertMap = new Map();
+      document.getElementById("preset-desc").textContent = `${p.name}: ${p.description}`;
+      renderSandbox();
+    }
+
+    function renderSandbox() {
+      const evalOut = SE.evaluateTransactions(sbTransfers);
+      const rows = evalOut.results;
+      const nextAlertMap = new Map();
+      let changedCount = 0;
+
+      document.getElementById("sb-tx-table").innerHTML = [
+        `<tr><th>#</th><th>Time</th><th>From</th><th>To</th><th>Amount</th><th></th></tr>`,
+        ...sbTransfers.map((tx, idx) => `
+          <tr>
+            <td class="mono">${idx + 1}</td>
+            <td class="mono">${tx.timestamp}</td>
+            <td class="mono">${tx.sender}</td>
+            <td class="mono">${tx.receiver}</td>
+            <td class="mono">$${Number(tx.amount).toLocaleString()}</td>
+            <td><button class="btn btn-danger" onclick="window.__removeSbTx(${idx})">x</button></td>
+          </tr>
+        `)
+      ].join("");
+
+      const alertsHtml = rows.map(r => {
+        const key = `${r.sender}|${r.receiver}|${r.timestamp}|${r.amount}`;
+        nextAlertMap.set(key, r.reason);
+        const prevReason = prevAlertMap.get(key);
+        const isChanged = prevAlertMap.size > 0 && prevReason !== r.reason && r.rule_ANY;
+        if (isChanged) changedCount += 1;
+        return `
+          <tr class="${isChanged ? 'row-changed' : ''}">
+            <td class="mono">${r.sender} &rarr; ${r.receiver}</td>
+            <td class="mono">$${r.amount.toLocaleString()}</td>
+            <td>${r.rule_ANY ? '<span class="pill pill-pos">ALERT</span>' : '<span class="pill pill-neg">OK</span>'} ${isChanged ? '<span class="pill pill-new">NEW/CHANGED</span>' : ''}</td>
+            <td class="mono">${r.reason}</td>
+          </tr>
+        `;
+      });
+
+      document.getElementById("sb-alerts-table").innerHTML = [
+        `<tr><th>Route</th><th>Amount</th><th>Status</th><th>One-Line Reason</th></tr>`,
+        ...alertsHtml
+      ].join("");
+
+      const nAlerts = rows.filter(r => r.rule_ANY).length;
+      document.getElementById("sb-diff-banner").textContent =
+        `Evaluated ${rows.length} transfers -> ${nAlerts} rule alerts` +
+        (prevAlertMap.size > 0 ? ` (${changedCount} new/changed alerts after edit)` : "");
+
+      document.getElementById("sb-prop-table").innerHTML = [
+        `<tr><th>Account</th><th>Direct Seed</th><th>Propagated Risk (log1p)</th></tr>`,
+        ...evalOut.propagationSummary.map(a => `
+          <tr>
+            <td class="mono"><strong>${a.account}</strong></td>
+            <td class="mono">${a.direct_seed_risk.toFixed(4)}</td>
+            <td class="mono">${a.propagated_risk.toFixed(4)}</td>
+          </tr>
+        `)
+      ].join("");
+
+      prevAlertMap = nextAlertMap;
+    }
+
+    window.__removeSbTx = function (idx) {
+      sbTransfers.splice(idx, 1);
+      renderSandbox();
+    };
+
+    document.getElementById("preset-circular").addEventListener("click", () => loadPreset("circular_flow"));
+    document.getElementById("preset-chain").addEventListener("click", () => loadPreset("layering_chain"));
+    document.getElementById("preset-hub").addEventListener("click", () => loadPreset("mule_hub"));
+    document.getElementById("sandbox-clear").addEventListener("click", () => {
+      sbTransfers = [];
+      prevAlertMap = new Map();
+      document.getElementById("preset-desc").textContent = "Custom empty sandbox.";
+      renderSandbox();
+    });
+    document.getElementById("sb-add").addEventListener("click", () => {
+      const s = document.getElementById("sb-sender").value.trim();
+      const r = document.getElementById("sb-receiver").value.trim();
+      const a = Number(document.getElementById("sb-amount").value);
+      const t = document.getElementById("sb-time").value.trim();
+      if (!s || !r || !t || !Number.isFinite(a) || a <= 0) return;
+      sbTransfers.push({ sender: s, receiver: r, amount: a, timestamp: t });
+      renderSandbox();
+    });
+
+    loadPreset("circular_flow");
   </script>
 </body>
 </html>

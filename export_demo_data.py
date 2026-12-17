@@ -161,6 +161,32 @@ def main() -> None:
     metrics_df = pd.read_csv(out / "metrics.csv")
     rules_test_df = pd.read_csv(out / "rules_metrics_test.csv")
 
+    ablation_inc = (
+        pd.read_csv(out / "ablation_incremental.csv").to_dict(orient="records")
+        if (out / "ablation_incremental.csv").exists()
+        else []
+    )
+    ablation_loo = (
+        pd.read_csv(out / "ablation.csv").to_dict(orient="records")
+        if (out / "ablation.csv").exists()
+        else []
+    )
+    bootstrap_ci = (
+        pd.read_csv(out / "bootstrap_ci.csv").to_dict(orient="records")
+        if (out / "bootstrap_ci.csv").exists()
+        else []
+    )
+    comm_flagged = []
+    if (out / "communities_flagged.csv").exists():
+        cf_df = pd.read_csv(out / "communities_flagged.csv")
+        if not cf_df.empty:
+            comm_flagged = cf_df.head(30).to_dict(orient="records")
+    comm_summary = (
+        json.loads((out / "community_flagging_summary.json").read_text(encoding="utf-8"))
+        if (out / "community_flagging_summary.json").exists()
+        else {}
+    )
+
     payload = {
         "summary": {
             "window": f"{cfg['data']['time_window']['start_day']} to {cfg['data']['time_window']['end_day']}",
@@ -172,6 +198,11 @@ def main() -> None:
         },
         "model_metrics": metrics_df.to_dict(orient="records"),
         "rule_metrics_test": rules_test_df.to_dict(orient="records"),
+        "ablation_incremental": ablation_inc,
+        "ablation_loo": ablation_loo,
+        "bootstrap_ci": bootstrap_ci,
+        "community_flagging_summary": comm_summary,
+        "communities_flagged": comm_flagged,
         "top_alerts": alerts,
         "networks": {
             "cycles": cycles,

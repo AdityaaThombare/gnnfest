@@ -77,14 +77,17 @@ Run on the complete transaction file, using the full-run community cadence:
 .\.venv\Scripts\python.exe -m src.run_pipeline --config config.yaml --mode full --skip-m3
 ```
 
-The project also has a separate cached workflow. Rule evaluation, G1–G6 feature construction, and the Parquet cache write are bundled into one feature-build command; training is a second command:
+The project also has a separate cached workflow. Rule evaluation, G1–G6 feature construction, and the Parquet cache write are bundled into one feature-build command; training and Phase 1 ablations/structures/figures are separate commands:
 
 ```powershell
 .\.venv\Scripts\python.exe .\prepare_feature_cache.py
 .\.venv\Scripts\python.exe .\train_cached_models.py
+.\.venv\Scripts\python.exe .\run_phase1_ablations.py
+.\.venv\Scripts\python.exe .\run_phase1_structures.py
+.\.venv\Scripts\python.exe .\run_phase1_figures.py
 ```
 
-The cached workflow does not run the ablations. `prepare_feature_cache.py` currently contains a developer-specific absolute cache destination; change that path to a writable location outside the synced project folder before using this helper on another machine. `train_cached_models.py` reads the resulting path from `results/feature_cache_path.txt`. The helper also runs the separate weekday sensitivity and full-training M1 validation comparison described below.
+`prepare_feature_cache.py` writes to `cache/pict_aml_hi_small_sep03_sep10_features.parquet` and updates `results/feature_cache_path.txt`. The recorded Sep 3–10 results in `results/` were produced from the cached Parquet referenced in `results/feature_cache_path.txt` (`3,207,867` rows, `31` rolling 6h community snapshots, `g5_prefix_check_passed=true`). `train_cached_models.py` and `run_phase1_ablations.py` read that path from `results/feature_cache_path.txt`.
 
 Run the synthetic-data unit, leakage, and reproducibility tests:
 
@@ -138,13 +141,19 @@ Key takeaways from the recorded outputs (`results/metrics.csv`, `results/rules_m
   - Full-training `M1` (seed `42`, no negative downsampling) achieved `0.313391` validation PR-AUC vs. `0.272910` with 20:1 downsampling (`results/m1_downsampling_validation_comparison.csv`).
   - Including `sensitivity_g1_day_of_week` in `M1` yielded validation PR-AUCs of `0.278777` (seed `42`), `0.316276` (seed `123`), and `0.310504` (seed `2024`) (`results/weekday_sensitivity_validation.csv`).
 
-### Investigator Dashboard (Zero-Install Demo)
+### Investigator Dashboard & Live Browser Sandbox (Static, Offline)
 
-To inspect the benchmark, top-25 SHAP-explained alerts (`24` confirmed laundering among top `25` M2 test alerts), and multi-hop detected `CYCLE` / `LAYERING_CHAIN` subgraphs:
+The static dashboard ([dashboard/index.html](dashboard/index.html)) works offline from a local folder or via `python -m http.server`. It displays **precomputed results on synthetic test data** (IBM AML HI-Small, Sep 3–10, 2022), where "confirmed laundering" refers to synthetic dataset labels (`Is Laundering = 1`) — it is **not** real-time detection on real bank data.
+
+Features included:
+- **1. Model vs. Rule Benchmark:** Test-split metrics, PR-AUC / Recall@1% comparison, and bootstrap 95% CIs.
+- **2. Ranked Alert Queue & SHAP:** Top-25 M2 test alerts with filter, rules hit, and top SHAP feature drivers.
+- **3. Cycles & Layering Chains:** Interactive SVG subgraph viewer + **one-click Case Report export (HTML or CSV)** for the selected ring.
+- **4. Flagged Communities:** Past-only rolling snapshot community evaluation against test labels.
+- **5. Live Sandbox (Rules + Propagation):** Runs 100% in the browser via [dashboard/sandbox_engine.js](dashboard/sandbox_engine.js) (no backend) with 3 presets (**Circular Flow**, **Layering Chain**, **Mule Hub**), editable transfers, `[NEW/CHANGED]` alert highlighting, and hop-decayed risk propagation. **Rules and propagation only; the trained XGBoost model is not used here.**
 
 ```powershell
 .\.venv\Scripts\python.exe .\export_demo_data.py
-# Open dashboard/index.html directly, or serve locally:
 .\.venv\Scripts\python.exe -m http.server 8765
 ```
 
@@ -158,15 +167,16 @@ Then visit `http://localhost:8765/dashboard/index.html`.
 
 ## Limitations and provenance
 
-- HI-Small is synthetic, so performance on it does not establish performance on real bank transactions.
-- Classification labels are transaction-level. Secondary account-level labels are derived from laundering transaction endpoints within the evaluated split; they are not independent ground-truth account labels.
-- The pattern file covers only part of the positive rows. A pattern attempt can also be cut by the selected date window.
-- Timestamps have minute-level granularity in this dataset; same-minute transactions cannot establish a strict earlier-than relationship for these features.
-- The selected window includes weekend dates (including Sep 3, Sep 4, and Sep 10). Day of week is excluded from the main feature set; the cached helper supports it only as a separate sensitivity run.
-- G5 uses rolling snapshots, so new or not-yet-seen accounts receive no prior community assignment. A prefix-truncation check is run, but synthetic tests do not prove the full data path correct.
-- The current Parquet cache was built by `prepare_feature_cache.py` outside the project directory and is not included. `results/feature_cache_metadata.json` records 31 snapshots and a community-stage duration of 1,319.22 seconds, but records a total build duration of 8,885.51 seconds. An earlier completed build report records 2,043.99 seconds for communities and 2,594.49 seconds total; an earlier failed attempt recorded 1,102.05 seconds for communities. These measurements conflict and should not be treated as a reliable runtime estimate until their process/timing provenance is reconciled. The cache script and generated report/metadata also contain machine-specific absolute paths; see the repository-preparation notes before committing them.
-- The tests use small synthetic fixtures. They do not validate behavior or performance on IBM’s full transaction dataset.
-- No state-of-the-art claim is made.
+- **Synthetic data:** HI-Small is synthetic agent-based simulation data, so performance on it does not establish performance on real bank transactions.
+- **Early full-window rule evaluation:** Rules were first evaluated on the whole window (including test) before validation-only tuning; final reported rule metrics (`results/rules_metrics_test.csv`) are from the locked validation-tuned parameters.
+- **G6 shows no significant gain:** Adding rule-seeded risk propagation (`M1` → `M2`) produced `+0.000316` PR-AUC (`0.259294` → `0.259610`), well within the 3-seed standard deviation (`0.019534`).
+- **No GNN:** No Graph Neural Network is used (`src.models.attempt_multi_gnn_m3` is an unimplemented stub; `torch` is not used by the main pipeline).
+- **Minute-level timestamps:** Timestamps have minute-level granularity; same-minute transactions cannot establish a strict earlier-than (`ts < t`) relationship.
+- **Weekend days:** The Sep 3–10 window includes weekend dates (Sep 3, Sep 4, Sep 10). Day of week is excluded from the main G1 feature set and tested only as a separate validation sensitivity check.
+- **Partial pattern coverage (~62%):** On full HI-Small, `HI-Small_Patterns.txt` covers `3,209 / 5,177` (`61.99%`) of `Is Laundering = 1` transactions, and pattern attempts can be truncated by the Sep 3–10 window boundary.
+- **Static dashboard & rules-only sandbox:** `dashboard/index.html` displays precomputed synthetic test results (where "confirmed laundering" means dataset label `1`). The Live Sandbox tab runs rules and propagation only in JavaScript, not the trained XGBoost model.
+- **Cache provenance & commit:** Results in `results/metrics.csv` come from the cached Sep 3–10 Parquet (`3,207,867` rows, `31` 6h snapshots, `20:1` train-only negative downsampling; `results/feature_cache_metadata.json`). Baseline commit recorded before Phase 1–3 additions: `88207fa` (`2026-12-16`).
+- **Derived account labels & synthetic tests:** Account-level labels are derived from transaction endpoints within the evaluated split, and `pytest` unit/leakage/parity tests use small synthetic fixtures. No state-of-the-art claim is made.
 
 ## Reproducibility notes
 

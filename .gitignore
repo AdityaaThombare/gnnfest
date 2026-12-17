@@ -24,5 +24,8 @@ results/cache/
 
 results/feature_cache_path.txt
 results/feature_cache_metadata.json
+results/smoke_phase1/
+results/test_probs_phase1/
+results/checkpoints_phase1/
 config.local.yaml
 cache/
