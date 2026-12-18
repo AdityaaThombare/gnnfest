@@ -177,15 +177,23 @@ def main() -> None:
         else []
     )
     comm_flagged = []
+    comm_summary = {}
     if (out / "communities_flagged.csv").exists():
         cf_df = pd.read_csv(out / "communities_flagged.csv")
         if not cf_df.empty:
-            comm_flagged = cf_df.head(30).to_dict(orient="records")
-    comm_summary = (
-        json.loads((out / "community_flagging_summary.json").read_text(encoding="utf-8"))
-        if (out / "community_flagging_summary.json").exists()
-        else {}
-    )
+            flagged_df = cf_df[cf_df["flagged"].astype(int) == 1].copy()
+            flagged_df = flagged_df.sort_values(
+                ["flagged_test_transactions", "tx_count", "community_id"],
+                ascending=[False, False, True],
+            )
+            comm_flagged = flagged_df.head(30).to_dict(orient="records")
+            comm_summary = {
+                "num_communities_evaluated": int(len(cf_df)),
+                "num_flagged_communities": int(flagged_df.shape[0]),
+                "metrics_note": "Aggregate transaction precision/recall are not included in this community export.",
+            }
+    if (out / "community_flagging_summary.json").exists():
+        comm_summary.update(json.loads((out / "community_flagging_summary.json").read_text(encoding="utf-8")))
 
     payload = {
         "summary": {

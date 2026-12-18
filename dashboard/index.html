@@ -108,6 +108,8 @@
     th { color: var(--muted); font-weight: 600; font-size: 11.5px; text-transform: uppercase; }
     tr.clickable { cursor: pointer; }
     tr.clickable:hover, tr.selected { background: var(--panel-2); }
+    tr.replay-complete { background: rgba(56, 189, 248, 0.08); }
+    tr.replay-active { background: rgba(244, 63, 94, 0.2); outline: 1px solid rgba(244, 63, 94, 0.5); }
     tr.row-changed { background: rgba(245, 158, 11, 0.14); }
     .pill {
       display: inline-block;
@@ -158,13 +160,129 @@
     }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
     .empty { color: var(--muted); font-size: 13px; padding: 14px 0; }
+    .empty-state { display:flex; align-items:flex-start; gap:14px; padding:18px; border:1px dashed #344447; border-radius:12px; background:#101719; }
+    .empty-state-mark { flex:none; display:grid; place-items:center; width:34px; height:34px; border-radius:10px; background:#1a3026; color:var(--accent); font-size:20px; }
+    .empty-state strong { color:var(--text); }
+    .empty-state p { margin:5px 0 0; color:var(--muted); font-size:13px; }
+    .table-note { margin:10px 0 0; color:var(--muted); font-size:11px; }
+    .case-meta { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; }
+    .case-id { color:var(--accent); font:600 11px ui-monospace,monospace; letter-spacing:.06em; }
+    .case-transfer { margin:10px 0 14px; padding:14px; border:1px solid #2c3b3d; border-radius:11px; background:#0e1517; }
+    .case-route { display:flex; align-items:center; gap:9px; flex-wrap:wrap; font-size:15px; }
+    .case-account { color:#eaf3ed; font:600 12px ui-monospace,monospace; overflow-wrap:anywhere; }
+    .case-arrow { color:var(--accent); }
+    .case-facts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:12px 0; }
+    .case-fact { padding:10px 11px; border:1px solid #28373a; border-radius:9px; background:#151f22; }
+    .case-fact span { display:block; color:var(--muted); font-size:9px; text-transform:uppercase; letter-spacing:.1em; }
+    .case-fact strong { display:block; margin-top:5px; color:#f1f6f2; font-size:14px; overflow-wrap:anywhere; }
+    .score-track { height:7px; margin-top:8px; overflow:hidden; border-radius:10px; background:#283338; }
+    .score-fill { height:100%; border-radius:inherit; background:linear-gradient(90deg,#7ee0b5,#f5c66a); }
+    .evidence-path { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:9px 0; }
+    .evidence-node { padding:6px 8px; border:1px solid #344448; border-radius:7px; color:#dce8e1; background:#172123; font:11px ui-monospace,monospace; }
+    .evidence-node.current { border-color:#4e9b74; background:#1a3026; color:#b8f0d0; }
+    .disposition-box { margin-top:16px; padding:13px; border:1px solid #2c3b3d; border-radius:11px; background:#101719; }
+    .disposition-title { display:flex; justify-content:space-between; gap:10px; align-items:center; margin-bottom:8px; font-size:12px; font-weight:700; }
+    .disposition-actions { display:flex; flex-wrap:wrap; gap:7px; }
+    .disposition-actions .btn { font-size:11px; }
+    .disposition-actions .btn.active { border-color:#6fc493; color:#b8f0d0; background:#1a3026; }
+    .disposition-note { width:100%; margin-top:9px; padding:9px 10px; resize:vertical; min-height:54px; }
+    .local-note { margin-top:8px; color:var(--muted); font-size:10px; }
+    /* FT-04 investigator-console visual system */
+    :root {
+      --bg: #0b0f12;
+      --panel: #12191d;
+      --panel-2: #1a2327;
+      --border: #273438;
+      --text: #edf3ef;
+      --muted: #9aa9a3;
+      --accent: #7ee0b5;
+      --accent-2: #a5c6ff;
+      --danger: #ff7c83;
+      --warn: #f5c66a;
+      --ok: #7ee0b5;
+    }
+    body { background: radial-gradient(ellipse at 50% -25%, #1e3030 0%, var(--bg) 58%); color: var(--text); }
+    header { padding: 17px clamp(20px,4vw,64px); background: rgba(11,15,18,.88); border-bottom: 1px solid #263437; }
+    header h1 { font-size: 14px; letter-spacing: .09em; text-transform: uppercase; }
+    header .sub { color: #84938e; font-size: 12px; }
+    .brand-lockup { display:flex; align-items:center; gap:12px; }
+    .brand-mark { width:38px; height:38px; display:grid; place-items:center; border-radius:12px; color:#07140f; background:linear-gradient(145deg,#9cf2c9,#51bd91); font-size:12px; font-weight:900; letter-spacing:-.04em; box-shadow:0 6px 24px #65d5a326; }
+    .badge { padding:7px 11px; color:#a9ebca; background:#10231c; border-color:#28513f; letter-spacing:.02em; }
+    .disclaimer-bar { display:flex; align-items:center; gap:10px; padding:10px clamp(20px,4vw,64px); background:#211b10; border-bottom:1px solid #594627; color:#f3d99e; font-size:12px; }
+    .disclaimer-bar::before { content:"DATA SCOPE"; flex:none; border:1px solid #795e30; color:#f5c66a; border-radius:5px; padding:3px 6px; font-size:9px; font-weight:800; letter-spacing:.1em; }
+    .container { max-width:1500px; padding:30px clamp(20px,4vw,64px) 56px; }
+    .hero { display:flex; align-items:flex-end; justify-content:space-between; gap:28px; margin:2px 0 27px; }
+    .hero-kicker { color:var(--accent); font-size:10px; font-weight:800; letter-spacing:.18em; text-transform:uppercase; margin-bottom:10px; }
+    .hero h2 { max-width:700px; margin:0; color:#f2f6f3; font-size:clamp(28px,3.4vw,44px); line-height:1.08; letter-spacing:-.045em; font-weight:650; }
+    .hero p { max-width:680px; margin:11px 0 0; color:var(--muted); font-size:14px; }
+    .hero-aside { flex:none; color:#b4c0bb; border-left:1px solid #33413f; padding:5px 0 5px 18px; font-size:12px; line-height:1.8; }
+    .hero-aside strong { display:block; color:#e5eee8; font-size:13px; }
+    .kpis { grid-template-columns:1.2fr 1fr 1fr 1fr; gap:12px; margin-bottom:24px; }
+    .kpi { position:relative; overflow:hidden; min-height:126px; padding:18px 20px; border-radius:13px; background:linear-gradient(145deg,#151f22,#11171a); border-color:#263538; box-shadow:0 12px 32px #00000017; }
+    .kpi:first-child { border-color:#376c56; background:linear-gradient(145deg,#16271f,#111a17); }
+    .kpi .label { color:#a4b3ad; font-size:10px; letter-spacing:.12em; }
+    .kpi .val { margin:12px 0 3px; color:#f5faf7; font-size:32px; letter-spacing:-.05em; }
+    .kpi .hint { color:#82d5ad; font-size:11px; }
+    .tabs { gap:5px; margin:0 0 18px; padding:5px; border:1px solid #273437; border-radius:12px; background:#0f1518; }
+    .tab-btn { padding:10px 13px; border:0; border-radius:8px; color:#94a39d; font-size:12px; }
+    .tab-btn:hover { background:#1a2427; color:#e9f3ed; }
+    .tab-btn.active { color:#a8edca; background:#1a3026; border:0; box-shadow:inset 0 0 0 1px #315b46; }
+    .tab-panel.active { animation:panel-in .18s ease-out; }
+    @keyframes panel-in { from { opacity:.6; transform:translateY(3px); } to { opacity:1; transform:translateY(0); } }
+    .grid-2 { grid-template-columns:1.12fr .88fr; gap:14px; }
+    .card { padding:21px 22px; margin-bottom:14px; border-radius:14px; background:linear-gradient(150deg,#141c20,#11171a); border-color:#273538; box-shadow:0 14px 34px #00000012; }
+    .card h2 { display:flex; align-items:center; gap:9px; margin:0 0 17px; color:#edf3ef; font-size:14px; letter-spacing:-.01em; }
+    .card h2::before { content:""; width:3px; height:14px; border-radius:3px; background:var(--accent); }
+    th { color:#94a59e; letter-spacing:.08em; }
+    th,td { border-bottom-color:#253135; }
+    tbody tr:hover, tr.clickable:hover, tr.selected { background:#1a2727; }
+    .bar-track,.shap-bar-wrap { background:#0b1113; border-color:#28363a; }
+    .bar-fill { box-shadow:0 0 14px currentColor; }
+    .shap-pos { background:var(--danger); }
+    .shap-neg { background:var(--accent-2); }
+    select,input,button.btn { background:#182225; border-color:#344348; border-radius:8px; color:#e8f0eb; }
+    button.btn { padding:8px 12px; transition:background .15s,border-color .15s,transform .15s; }
+    button.btn:hover { color:#b5f1d2; border-color:#5ba27c; background:#20332b; transform:translateY(-1px); }
+    button.btn-primary { background:#1b3b2c; border-color:#39714f; color:#a9ebc6; }
+    button.btn-danger { color:#ff9da1; background:#341a1b; border-color:#633336; }
+    .notice-box { background:#12241b; border-color:#315a40; color:#bdebd0; }
+    svg.net-svg { background:#0c1214; border-color:#2a393b; }
+    .pill-pos { color:#ffb0b4; background:#381e20; border-color:#67383b; }
+    .pill-neg { color:#a5b2ac; background:#20282a; border-color:#394346; }
+    .pill-rule { color:#f5d489; background:#302719; border-color:#5b492d; }
+    .pill-new { color:#a4ebc4; background:#173025; border-color:#315c43; }
+    @media (max-width: 900px) { .kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } .hero { align-items:flex-start; flex-direction:column; } .hero-aside { border-left:0; border-top:1px solid #33413f; padding:12px 0 0; } }
+    @media (max-width: 620px) {
+      html,body { width:100%; max-width:100%; overflow-x:hidden; }
+      header,.disclaimer-bar,.container { width:100%; max-width:100%; }
+      header { align-items:flex-start; overflow:hidden; }
+      header > div:last-child { display:none; }
+      .brand-lockup { min-width:0; flex:1 1 100%; }
+      .brand-lockup > div:last-child { width:calc(100% - 50px); min-width:0; }
+      header .sub { max-width:100%; font-size:11px; overflow-wrap:anywhere; }
+      .disclaimer-bar span { min-width:0; overflow-wrap:anywhere; }
+      .kpis { width:100%; grid-template-columns:minmax(0,1fr); }
+      .kpi { min-width:0; min-height:110px; padding:14px; }
+      .kpi .label,.kpi .hint { overflow-wrap:anywhere; }
+      .kpi .val { font-size:27px; }
+      .tabs { width:100%; overflow-x:auto; flex-wrap:nowrap; }
+      .tab-btn { white-space:nowrap; }
+      .hero-aside { width:100%; min-width:0; overflow-wrap:anywhere; }
+      .hero > div:first-child { width:100%; min-width:0; }
+      .hero p { overflow-wrap:anywhere; }
+      .container { padding-top:22px; }
+      .case-facts { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
   </style>
 </head>
 <body>
   <header>
-    <div>
-      <h1>FT-04 AML Investigator Dashboard</h1>
+    <div class="brand-lockup">
+      <div class="brand-mark" aria-hidden="true">FT·04</div>
+      <div>
+      <h1>FT-04 · Transaction Intelligence</h1>
       <div class="sub" id="header-sub">Money-Mule &amp; Layered Transaction Network Detection (IBM HI-Small)</div>
+      </div>
     </div>
     <div>
       <span class="badge">Past-Only Graph Features (G1–G6) + XGBoost + SHAP</span>
@@ -172,19 +290,26 @@
   </header>
 
   <div class="disclaimer-bar">
-    <strong>Dataset &amp; Scope Notice:</strong> This dashboard displays <strong>precomputed results on synthetic test data</strong> (IBM AML HI-Small, Sep 3–10, 2022).
-    "Confirmed laundering" refers to synthetic dataset labels (<code>Is Laundering = 1</code>). This is an offline evaluation prototype, <strong>not real-time detection on real bank data</strong>.
+    <span><strong>Synthetic evaluation data</strong> · IBM AML HI-Small · Sep 3–10, 2022. Dataset labels are benchmark labels only. Offline prototype; no real-time bank detection.</span>
   </div>
 
   <div class="container">
+    <section class="hero" aria-label="Dashboard overview">
+      <div>
+        <div class="hero-kicker">AML · Graph Investigation Prototype</div>
+        <h2>Follow suspicious value.<br>Understand the network.</h2>
+        <p>Combine transaction context, account history, and network patterns to prioritize flows for human review.</p>
+      </div>
+      <div class="hero-aside"><strong>Evaluation window</strong><span>Sep 3–10, 2022</span><br><strong>Test sample</strong><span>641,622 transactions · 826 positive labels</span></div>
+    </section>
     <div class="kpis" id="kpi-grid"></div>
 
     <div class="tabs">
-      <button class="tab-btn active" data-tab="benchmark">1. Model vs. Rule Benchmark</button>
-      <button class="tab-btn" data-tab="triage">2. Ranked Alert Queue &amp; SHAP</button>
-      <button class="tab-btn" data-tab="network">3. Cycles &amp; Layering Chains</button>
-      <button class="tab-btn" data-tab="communities">4. Flagged Communities</button>
-      <button class="tab-btn" data-tab="sandbox">5. Live Sandbox (Rules + Prop)</button>
+      <button class="tab-btn active" data-tab="benchmark">01 · Benchmark</button>
+      <button class="tab-btn" data-tab="triage">02 · Alert triage</button>
+      <button class="tab-btn" data-tab="network">03 · Network cases</button>
+      <button class="tab-btn" data-tab="communities">04 · Communities</button>
+      <button class="tab-btn" data-tab="sandbox">05 · Sandbox</button>
     </div>
 
     <!-- Tab 1: Benchmark -->
@@ -197,11 +322,11 @@
         <div class="card">
           <h2>Key Takeaways for Investigators</h2>
           <ul style="margin: 0; padding-left: 18px; color: var(--muted); font-size: 13.5px; line-height: 1.7;">
-            <li><strong style="color: var(--text);">Standalone rules flood analysts:</strong> <span id="rule-alert-count">59,415</span> alerts for 139 true laundering hits (0.23% precision).</li>
+            <li><strong style="color: var(--text);">Standalone rules flood analysts:</strong> <span id="rule-alert-count">59,415</span> alerts for 139 positive dataset-label hits (0.23% precision).</li>
             <li><strong style="color: var(--text);">Graph + temporal features (M1) give 5.3x PR-AUC lift</strong> over basic transaction features (M0: 0.0491 &rarr; M1: 0.2593).</li>
             <li><strong style="color: var(--text);">G6 propagation (M2) shows no significant PR-AUC gain</strong> over M1 (+0.0003, within 3-seed SD).</li>
-            <li><strong style="color: var(--text);">Top-1% triage catches ~59.4% of laundering</strong> in the test split using M2, cutting manual review volume dramatically.</li>
-            <li><strong style="color: var(--text);">Strictly past-only (<code>ts &lt; t</code>):</strong> Zero future data leakage across rolling Louvain snapshots and rules.</li>
+            <li><strong style="color: var(--text);">Top-1% triage catches ~59.4% of positive labels</strong> in the synthetic test split using M2, reducing the review set substantially.</li>
+            <li><strong style="color: var(--text);">Past-only feature design (<code>ts &lt; t</code>):</strong> Timestamp-grouped rules, account history, propagation, and rolling community snapshots use earlier events; synthetic prefix tests check feature stability.</li>
           </ul>
         </div>
       </div>
@@ -221,7 +346,7 @@
     <div id="tab-triage" class="tab-panel">
       <div class="grid-2">
         <div class="card">
-          <h2>Ranked Alert Queue (Top-25 Test Alerts, M2)</h2>
+          <h2>Alert queue · top 25 M2 test alerts</h2>
           <div class="controls">
             <label style="font-size:13px; color:var(--muted);">Filter:</label>
             <select id="alert-filter">
@@ -230,13 +355,14 @@
               <option value="rule">Triggered Rule Engine</option>
             </select>
           </div>
+          <p class="table-note">Select a row to open its score, route evidence, and feature drivers.</p>
           <div style="overflow-x:auto; max-height: 460px; overflow-y: auto;">
             <table id="alerts-table"></table>
           </div>
         </div>
         <div class="card">
-          <h2>Per-Alert Explanation (Rules Hit + SHAP)</h2>
-          <div id="shap-detail" class="empty">Click any transaction on the left to inspect its risk score, rules hit, and top SHAP feature drivers.</div>
+          <h2>Investigation workspace</h2>
+          <div id="shap-detail" class="empty">Select an alert to inspect its score, route evidence, and feature drivers.</div>
         </div>
       </div>
     </div>
@@ -252,7 +378,14 @@
           </select>
           <select id="net-index"></select>
           <button class="btn btn-primary" id="export-case-html">Export Case Report (HTML)</button>
-          <button class="btn" id="export-case-csv">Export Ring (CSV)</button>
+          <button class="btn" id="export-case-csv">Export Hops (CSV)</button>
+        </div>
+        <div class="controls" aria-label="Transaction replay controls">
+          <button class="btn btn-primary" id="replay-play">▶ Play flow</button>
+          <button class="btn" id="replay-reset">↺ Reset</button>
+          <label for="replay-step">Replay step</label>
+          <input id="replay-step" type="range" min="0" max="0" value="0" style="flex:1;min-width:180px" />
+          <span id="replay-caption" class="mono" aria-live="polite">Select a path to replay.</span>
         </div>
         <div id="net-meta" class="mono" style="margin-bottom: 10px; color: var(--muted);"></div>
         <svg id="net-svg" class="net-svg" viewBox="0 0 900 360"></svg>
@@ -268,6 +401,7 @@
         <div style="overflow-x:auto; max-height: 480px; overflow-y: auto;">
           <table id="comm-table"></table>
         </div>
+        <p class="table-note" id="comm-note"></p>
       </div>
     </div>
 
@@ -318,7 +452,7 @@
     </div>
   </div>
 
-  <script src="../results/demo_data.js"></script>
+  <script src="../results/demo_data.js?v=ft04-redesign-20261218"></script>
   <script src="sandbox_engine.js"></script>
   <script>
     const D = window.DEMO_DATA;
@@ -340,8 +474,8 @@
     const kpis = [
       { label: "M2 Test PR-AUC", val: m2.pr_auc_mean.toFixed(4), hint: `${(m2.pr_auc_mean / m0.pr_auc_mean).toFixed(1)}x vs M0 baseline` },
       { label: "M2 Precision", val: `${(m2.precision_mean * 100).toFixed(1)}%`, hint: `Up from ${(anyRule.precision * 100).toFixed(2)}% (Rules)` },
-      { label: "M2 Recall @ Top 1%", val: `${(m2.recall_at_1_0pct_mean * 100).toFixed(1)}%`, hint: `Top 1% alerts capture ~3/5 of laundering` },
-      { label: "M1 ROC-AUC", val: m1.roc_auc_mean.toFixed(4), hint: "Chronological split, zero leakage" },
+      { label: "M2 Recall @ Top 1%", val: `${(m2.recall_at_1_0pct_mean * 100).toFixed(1)}%`, hint: `Top 1% alerts capture ~3/5 of positive labels` },
+      { label: "M1 ROC-AUC", val: m1.roc_auc_mean.toFixed(4), hint: "Chronological split · past-only features" },
     ];
     document.getElementById("kpi-grid").innerHTML = kpis.map(k => `
       <div class="kpi">
@@ -364,11 +498,11 @@
     // Tab 1: Benchmark bars + table + optional CIs
     const barItems = [
       { name: "M0 (Basic G1) PR-AUC", val: m0.pr_auc_mean, max: 0.35, color: "#64748b" },
-      { name: "M1 (+Graph G1-G5) PR-AUC", val: m1.pr_auc_mean, max: 0.35, color: "#38bdf8" },
-      { name: "M2 (+Prop G1-G6) PR-AUC", val: m2.pr_auc_mean, max: 0.35, color: "#818cf8" },
+      { name: "M1 (+Graph G1-G5) PR-AUC", val: m1.pr_auc_mean, max: 0.35, color: "#7ee0b5" },
+      { name: "M2 (+Prop G1-G6) PR-AUC", val: m2.pr_auc_mean, max: 0.35, color: "#a5c6ff" },
       { name: "M0 Recall@1%", val: m0.recall_at_1_0pct_mean, max: 1.0, color: "#64748b" },
-      { name: "M1 Recall@1%", val: m1.recall_at_1_0pct_mean, max: 1.0, color: "#38bdf8" },
-      { name: "M2 Recall@1%", val: m2.recall_at_1_0pct_mean, max: 1.0, color: "#10b981" },
+      { name: "M1 Recall@1%", val: m1.recall_at_1_0pct_mean, max: 1.0, color: "#7ee0b5" },
+      { name: "M2 Recall@1%", val: m2.recall_at_1_0pct_mean, max: 1.0, color: "#a5c6ff" },
     ];
     document.getElementById("benchmark-bars").innerHTML = barItems.map(b => `
       <div class="bar-row">
@@ -445,21 +579,58 @@
           showShap(a);
         });
       });
-      if (list.length > 0) showShap(list[0]);
+      if (list.length > 0) {
+        alertsTable.querySelector("tr.clickable")?.classList.add("selected");
+        showShap(list[0]);
+      }
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
     }
 
     function showShap(a) {
       const maxAbs = Math.max(...a.drivers.map(d => Math.abs(d.shap)), 0.001);
+      const threshold = Number(a.threshold ?? D.summary.m2_threshold);
+      const scorePct = Math.max(0, Math.min(100, Number(a.m2_prob) * 100));
+      const thresholdPct = Math.max(0, Math.min(100, threshold * 100));
+      const aboveThreshold = Number(a.m2_prob) >= threshold;
+      const paths = [...String(a.rules_hit || "").matchAll(/path=([A-Za-z0-9_.:-]+(?:->[A-Za-z0-9_.:-]+)+)/g)]
+        .map(match => match[1].split("->"))
+        .sort((left, right) => right.length - left.length);
+      const accountPath = paths[0] || [];
+      let savedDisposition = null;
+      try { savedDisposition = JSON.parse(sessionStorage.getItem(`ft04-case-${a.tx_id}`) || "null"); } catch (_) {}
+      const actionLabels = { review: "Keep for review", escalate: "Escalate", dismiss: "Dismiss" };
+      const savedLabel = savedDisposition ? actionLabels[savedDisposition.action] : "No disposition yet";
+      const savedTime = savedDisposition?.updated_at ? new Date(savedDisposition.updated_at).toLocaleString() : "";
       shapDetail.innerHTML = `
-        <div style="margin-bottom:12px;">
-          <div class="mono" style="color:var(--accent); font-size:13px;">Rank #${a.rank} &bull; TX #${a.tx_id} &bull; ${a.timestamp}</div>
-          <div style="font-size:14px; margin:4px 0;"><strong>${a.sender_id}</strong> &rarr; <strong>${a.receiver_id}</strong> ($${a.amount_paid.toLocaleString()} via ${a.payment_format})</div>
-          <div>
-            <span class="pill ${a.label === 1 ? 'pill-pos' : 'pill-neg'}">${a.label === 1 ? 'Confirmed Laundering (Dataset Label)' : 'Negative (Dataset Label = 0)'}</span>
-            <span class="pill pill-rule">Rules: ${a.rules_hit}</span>
+        <div class="case-meta">
+          <div class="case-id">CASE TX-${a.tx_id} · QUEUE RANK #${a.rank}</div>
+          <span class="pill ${aboveThreshold ? 'pill-rule' : 'pill-neg'}">${aboveThreshold ? 'Above M2 review threshold' : 'Below M2 review threshold'}</span>
+        </div>
+        <div class="case-transfer">
+          <div class="case-route"><span class="case-account">${a.sender_id}</span><span class="case-arrow">→</span><span class="case-account">${a.receiver_id}</span></div>
+          <div class="case-facts">
+            <div class="case-fact"><span>Transaction amount</span><strong>$${a.amount_paid.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2})}</strong></div>
+            <div class="case-fact"><span>Payment method</span><strong>${a.payment_format}</strong></div>
+            <div class="case-fact"><span>Event time</span><strong>${a.timestamp}</strong></div>
+          </div>
+          <div class="case-facts">
+            <div class="case-fact"><span>M2 model score · uncalibrated</span><strong>${Number(a.m2_prob).toFixed(4)}</strong><div class="score-track"><div class="score-fill" style="width:${scorePct.toFixed(1)}%"></div></div></div>
+            <div class="case-fact"><span>Validation threshold</span><strong>${threshold.toFixed(4)}</strong><div class="score-track"><div class="score-fill" style="width:${thresholdPct.toFixed(1)}%"></div></div></div>
+            <div class="case-fact"><span>Benchmark label</span><strong>${a.label === 1 ? 'Positive synthetic label' : 'No positive synthetic label'}</strong></div>
           </div>
         </div>
-        <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">Top SHAP Drivers (Red = Increases Risk, Blue = Decreases Risk)</div>
+        <div style="margin-bottom:12px;">
+          <div style="font-size:12px;color:var(--muted);font-weight:700;">Rule evidence</div>
+          <div style="margin-top:7px;"><span class="pill pill-rule">${a.rules_hit === 'NONE' ? 'No rule match in exported evidence' : a.rules_hit.split(' | ').map(r => r.split('(')[0]).join(' · ')}</span></div>
+          <details style="margin-top:8px;color:var(--muted);font-size:11px;"><summary style="cursor:pointer;">Show rule details</summary><div class="mono" style="margin-top:7px;overflow-wrap:anywhere;">${a.rules_hit}</div></details>
+        </div>
+        <div style="font-size:12px;color:var(--muted);font-weight:700;">Account path from rule evidence</div>
+        ${accountPath.length > 1 ? `<div class="evidence-path">${accountPath.map((account, index) => `${index ? '<span class="case-arrow">→</span>' : ''}<span class="evidence-node ${account === a.sender_id || account === a.receiver_id ? 'current' : ''}">${account}</span>`).join('')}</div><div class="table-note">Intermediate amounts and timestamps are not included in this alert export. The network replay tab shows separate precomputed example cases.</div>` : `<div class="empty">No multi-account path was included in this alert's exported rule evidence.</div>`}
+        <div style="margin:14px 0 8px;font-size:12px;color:var(--muted);font-weight:700;">Feature drivers · SHAP</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">Coral raises the model score · blue lowers it</div>
         ${a.drivers.map(d => {
           const w = Math.min(100, (Math.abs(d.shap) / maxAbs) * 100).toFixed(1);
           const pos = d.shap >= 0;
@@ -471,7 +642,28 @@
             </div>
           `;
         }).join("")}
+        <section class="disposition-box" aria-label="Demo investigator disposition">
+          <div class="disposition-title"><span>Investigator disposition</span><span class="pill ${savedDisposition ? 'pill-new' : 'pill-neg'}">${savedLabel}</span></div>
+          <div class="disposition-actions">
+            ${Object.entries(actionLabels).map(([action, label]) => `<button type="button" class="btn ${savedDisposition?.action === action ? 'active' : ''}" data-disposition="${action}">${label}</button>`).join('')}
+            ${savedDisposition ? '<button type="button" class="btn" data-disposition="clear">Clear decision</button>' : ''}
+          </div>
+          <textarea class="disposition-note" id="disposition-note" placeholder="Optional note for the demo case...">${escapeHtml(savedDisposition?.note || '')}</textarea>
+          <div class="local-note">Demo-only: saved in this browser session; no backend, case system, or investigator account is connected.${savedTime ? ` Last updated ${savedTime}.` : ''}</div>
+        </section>
       `;
+      shapDetail.querySelectorAll("[data-disposition]").forEach(button => {
+        button.addEventListener("click", () => {
+          if (button.dataset.disposition === "clear") {
+            try { sessionStorage.removeItem(`ft04-case-${a.tx_id}`); } catch (_) {}
+            showShap(a);
+            return;
+          }
+          const record = { action: button.dataset.disposition, note: document.getElementById("disposition-note").value.trim(), updated_at: new Date().toISOString() };
+          try { sessionStorage.setItem(`ft04-case-${a.tx_id}`, JSON.stringify(record)); } catch (_) {}
+          showShap(a);
+        });
+      });
     }
     alertFilter.addEventListener("change", renderAlerts);
     renderAlerts();
@@ -482,6 +674,10 @@
     const netSvg = document.getElementById("net-svg");
     const netMeta = document.getElementById("net-meta");
     const netHops = document.getElementById("net-hops");
+    const replayStep = document.getElementById("replay-step");
+    const replayCaption = document.getElementById("replay-caption");
+    let replayTimer = null;
+    let replayIndex = 0;
 
     function fmtTs(raw) {
       const num = Number(raw);
@@ -511,15 +707,19 @@
         netSvg.innerHTML = "";
         netMeta.textContent = "No exported subgraphs available.";
         netHops.innerHTML = "";
+        replayStep.max = "0"; replayStep.value = "0"; replayCaption.textContent = "No path available to replay.";
         return;
       }
       const nodesSeq = item.accounts.split("->");
       const amounts = item.amounts.split("|");
       const timestamps = item.timestamps.split("|");
+      replayStep.max = String(nodesSeq.length - 1);
+      replayIndex = Math.min(replayIndex, nodesSeq.length - 1);
+      replayStep.value = String(replayIndex);
       const uniqueNodes = [];
       nodesSeq.forEach(n => { if (!uniqueNodes.includes(n)) uniqueNodes.push(n); });
 
-      const statusTag = item.label === 1 ? "CONFIRMED LAUNDERING (DATASET LABEL)" : "RULE ALERT";
+      const statusTag = item.label === 1 ? "POSITIVE SYNTHETIC DATASET LABEL" : "RULE ALERT (NO POSITIVE DATASET LABEL)";
       netMeta.textContent = `[${statusTag}] Trigger TX #${item.tx_id} | Time: ${item.timestamp} | Hops: ${item.hop_count} | Path: ${item.accounts}`;
 
       const W = 900, H = 360;
@@ -556,11 +756,11 @@
           const lx = 0.25 * u.x + 0.5 * cx + 0.25 * v.x + nx * 14;
           const ly = 0.25 * u.y + 0.5 * cy + 0.25 * v.y + ny * 14;
           const anchor = Math.abs(nx) < 0.25 ? "middle" : (nx > 0 ? "start" : "end");
-          svgParts.push(`<path d="M ${u.x} ${u.y} Q ${cx} ${cy} ${v.x} ${v.y}" fill="none" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arrow)" opacity="0.85"/>`);
+          svgParts.push(`<path d="M ${u.x} ${u.y} Q ${cx} ${cy} ${v.x} ${v.y}" fill="none" stroke="${i < replayIndex ? '#f43f5e' : '#52617d'}" stroke-width="${i + 1 === replayIndex ? 5 : 2.2}" marker-end="url(#arrow)" opacity="${i < replayIndex ? '1' : '0.35'}"/>`);
           svgParts.push(`<text x="${lx}" y="${ly}" fill="#fcd34d" font-size="11" font-family="monospace" text-anchor="${anchor}">#${i+1}: $${amt}</text>`);
         } else {
           const mx = (u.x + v.x) / 2, my = (u.y + v.y) / 2 - 10;
-          svgParts.push(`<line x1="${u.x}" y1="${u.y}" x2="${v.x}" y2="${v.y}" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arrow)" opacity="0.85"/>`);
+          svgParts.push(`<line x1="${u.x}" y1="${u.y}" x2="${v.x}" y2="${v.y}" stroke="${i < replayIndex ? '#f43f5e' : '#52617d'}" stroke-width="${i + 1 === replayIndex ? 5 : 2.2}" marker-end="url(#arrow)" opacity="${i < replayIndex ? '1' : '0.35'}"/>`);
           svgParts.push(`<text x="${mx}" y="${my}" fill="#fcd34d" font-size="11" font-family="monospace" text-anchor="middle">#${i+1}: $${amt}</text>`);
         }
       }
@@ -573,11 +773,22 @@
       });
 
       netSvg.innerHTML = svgParts.join("");
+      const shown = Math.min(replayIndex, amounts.length);
+      if (shown === 0) {
+        replayCaption.textContent = `Ready: ${item.hop_count} transfers | ${item.label === 1 ? 'synthetic positive label' : 'no positive dataset label'}`;
+      } else if (shown >= amounts.length) {
+        const closesLoop = nodesSeq[0] === nodesSeq[nodesSeq.length - 1];
+        replayCaption.textContent = closesLoop
+          ? `Replay complete: circular route returns to ${nodesSeq[0]} | ${amounts.length} transfers | synthetic dataset label=${item.label}`
+          : `Replay complete: ${amounts.length}-transfer path | synthetic dataset label=${item.label}`;
+      } else {
+        replayCaption.textContent = `Transfer ${shown}/${amounts.length}: ${nodesSeq[shown - 1]} → ${nodesSeq[shown]} | $${Number(amounts[shown - 1] || 0).toLocaleString()} | ${fmtTs(timestamps[shown - 1])}`;
+      }
       netHops.innerHTML = `
         <table>
           <tr><th>Hop</th><th>From Account</th><th>To Account</th><th>Amount</th><th>Timestamp</th></tr>
           ${Array.from({ length: nodesSeq.length - 1 }, (_, i) => `
-            <tr>
+            <tr class="${i + 1 === replayIndex ? 'replay-active' : (i + 1 < replayIndex ? 'replay-complete' : '')}">
               <td class="mono">#${i + 1}</td>
               <td class="mono">${nodesSeq[i]}</td>
               <td class="mono">${nodesSeq[i + 1]}</td>
@@ -607,11 +818,12 @@
       const nodesSeq = item.accounts.split("->");
       const amounts = item.amounts.split("|");
       const timestamps = item.timestamps.split("|");
+      const csvCell = value => `"${String(value ?? "").replaceAll('"', '""')}"`;
       const lines = ["hop,trigger_tx_id,pattern_kind,from_account,to_account,amount,timestamp,dataset_label"];
       for (let i = 0; i < nodesSeq.length - 1; i++) {
-        lines.push([i + 1, item.tx_id, netType.value, nodesSeq[i], nodesSeq[i + 1], amounts[i] || "", fmtTs(timestamps[i]), item.label].join(","));
+        lines.push([i + 1, item.tx_id, netType.value, nodesSeq[i], nodesSeq[i + 1], amounts[i] || "", fmtTs(timestamps[i]), item.label].map(csvCell).join(","));
       }
-      downloadText(`case_ring_tx_${item.tx_id}.csv`, lines.join("\n"), "text/csv");
+      downloadText(`case_hops_tx_${item.tx_id}.csv`, lines.join("\n"), "text/csv;charset=utf-8");
     });
 
     document.getElementById("export-case-html").addEventListener("click", () => {
@@ -623,18 +835,29 @@
       const rows = Array.from({ length: nodesSeq.length - 1 }, (_, i) =>
         `<tr><td>${i + 1}</td><td>${nodesSeq[i]}</td><td>${nodesSeq[i + 1]}</td><td>$${Number(amounts[i] || 0).toFixed(2)}</td><td>${fmtTs(timestamps[i])}</td></tr>`
       ).join("");
-      const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>AML Case Report TX ${item.tx_id}</title>` +
-        `<style>body{font-family:sans-serif;max-width:860px;margin:28px auto;color:#111}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccc;padding:8px;text-align:left}</style></head>` +
-        `<body><h1>FT-04 AML Case Report — Trigger TX #${item.tx_id}</h1>` +
-        `<p><strong>Notice:</strong> Precomputed synthetic test data (IBM AML HI-Small, ${D.summary.window}). Dataset label = ${item.label}.</p>` +
-        `<p><strong>Structure:</strong> ${netType.value} | <strong>Hops:</strong> ${item.hop_count} | <strong>Timestamp:</strong> ${item.timestamp}</p>` +
+      const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AML Case Report TX ${item.tx_id}</title>` +
+        `<style>body{font-family:system-ui,sans-serif;max-width:920px;margin:32px auto;padding:0 20px;color:#172033}header{border-bottom:2px solid #2563eb;padding-bottom:12px}h1{margin-bottom:4px}.notice{background:#fff7df;border:1px solid #edc861;padding:12px;border-radius:8px}.summary{display:flex;gap:24px;flex-wrap:wrap;margin:20px 0}.summary div{background:#f1f5f9;padding:12px 16px;border-radius:8px}table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border-bottom:1px solid #d8dee9;padding:9px;text-align:left}th{background:#f1f5f9}code{overflow-wrap:anywhere}</style></head>` +
+        `<body><header><h1>FT-04 Investigation Lead</h1><div>Trigger transaction #${item.tx_id}</div></header>` +
+        `<p class="notice"><strong>Prototype notice:</strong> This report uses precomputed synthetic test data (IBM AML HI-Small, ${D.summary.window}). Dataset label = ${item.label}; this is not a real-world confirmation of laundering.</p>` +
+        `<section class="summary"><div><strong>Pattern</strong><br>${netType.value}</div><div><strong>Transfers</strong><br>${item.hop_count}</div><div><strong>Trigger time</strong><br>${item.timestamp}</div><div><strong>Dataset label</strong><br>${item.label}</div></section>` +
         `<p><strong>Path:</strong> <code>${item.accounts}</code></p>` +
         `<table><tr><th>Hop</th><th>From</th><th>To</th><th>Amount</th><th>Timestamp</th></tr>${rows}</table></body></html>`;
       downloadText(`case_report_tx_${item.tx_id}.html`, html, "text/html");
     });
 
-    netType.addEventListener("change", populateNetOptions);
-    netIndex.addEventListener("change", renderNetwork);
+    netIndex.addEventListener("change", () => { replayIndex = 0; renderNetwork(); });
+    netType.addEventListener("change", () => { replayIndex = 0; clearInterval(replayTimer); replayTimer = null; populateNetOptions(); });
+    replayStep.addEventListener("input", () => { replayIndex = Number(replayStep.value); renderNetwork(); });
+    document.getElementById("replay-reset").addEventListener("click", () => { clearInterval(replayTimer); replayTimer = null; replayIndex = 0; renderNetwork(); });
+    document.getElementById("replay-play").addEventListener("click", () => {
+      clearInterval(replayTimer);
+      const max = Number(replayStep.max);
+      if (replayIndex >= max) { replayIndex = 0; renderNetwork(); }
+      replayTimer = setInterval(() => {
+        replayIndex = Math.min(replayIndex + 1, max); renderNetwork();
+        if (replayIndex >= max) { clearInterval(replayTimer); replayTimer = null; }
+      }, 850);
+    });
     populateNetOptions();
 
     // Tab 4: Flagged Communities
@@ -642,29 +865,30 @@
     const commTableEl = document.getElementById("comm-table");
     if (D.communities_flagged && D.communities_flagged.length > 0) {
       const s = D.community_flagging_summary || {};
+      const aggregateMetricsAvailable = Number.isFinite(s.transaction_precision) && Number.isFinite(s.transaction_recall);
       commSumEl.textContent =
-        `Evaluated past-only communities: ${s.num_communities_evaluated || D.communities_flagged.length} | ` +
-        `Flagged: ${s.num_flagged ?? "?"} | Illicit communities: ${s.num_illicit_communities ?? "?"} | ` +
-        `Precision: ${((s.community_precision || 0) * 100).toFixed(2)}% | Recall: ${((s.community_recall || 0) * 100).toFixed(2)}% | ` +
-        `Illicit TX capture rate: ${((s.illicit_tx_capture_rate || 0) * 100).toFixed(2)}%`;
+        `Past-only timestamp-grouped flags | Communities evaluated: ${s.num_communities_evaluated ?? "not exported"} | ` +
+        `Flagged community IDs: ${s.num_flagged_communities ?? D.communities_flagged.length} | ` +
+        (aggregateMetricsAvailable
+          ? `Transaction precision: ${(s.transaction_precision * 100).toFixed(2)}% | Transaction recall: ${(s.transaction_recall * 100).toFixed(2)}%`
+          : "Aggregate transaction precision/recall not included in this export");
       commTableEl.innerHTML = [
-        `<tr><th>Community</th><th>Size</th><th>Density</th><th>Internal Flow</th><th>External Flow</th><th>Int. Ratio</th><th>Rule Share</th><th>Illicit TXs</th><th>Status</th></tr>`,
+        `<tr><th>Snapshot Community</th><th>Past Size</th><th>Past Density</th><th>Test TXs</th><th>Positive Dataset Labels*</th><th>Flagged Test TXs</th><th>Status</th></tr>`,
         ...D.communities_flagged.map(c => `
           <tr>
             <td class="mono">${c.community_id}</td>
             <td class="mono">${c.size}</td>
             <td class="mono">${Number(c.density).toFixed(3)}</td>
-            <td class="mono">$${Number(c.internal_flow).toLocaleString()}</td>
-            <td class="mono">$${Number(c.external_flow).toLocaleString()}</td>
-            <td class="mono">${(Number(c.internal_flow_ratio)*100).toFixed(1)}%</td>
-            <td class="mono">${(Number(c.rule_alert_share)*100).toFixed(1)}%</td>
+            <td class="mono">${c.tx_count}</td>
             <td class="mono">${c.illicit_tx_count}</td>
+            <td class="mono">${c.flagged_test_transactions}</td>
             <td>${c.flagged === 1 ? '<span class="pill pill-pos">FLAGGED</span>' : '<span class="pill pill-neg">UNFLAGGED</span>'}</td>
           </tr>
         `)
       ].join("");
+      document.getElementById("comm-note").textContent = "*Dataset-positive counts are retrospective benchmark labels. Community flags themselves are based on earlier transaction history only.";
     } else {
-      commSumEl.textContent = "No community flagging export in demo_data.js yet (run run_phase1_structures.py + export_demo_data.py).";
+      commSumEl.innerHTML = `<div class="empty-state"><div class="empty-state-mark">◎</div><div><strong>Community export is not available in this dashboard snapshot.</strong><p>Rolling past-only community detection is implemented, but there is no community table embedded in <code>demo_data.js</code>. This view will populate after the feature export is regenerated.</p></div></div>`;
     }
 
     // Tab 5: Live Sandbox (Browser-only Rules + Propagation)

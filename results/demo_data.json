@@ -1406,5 +1406,174 @@
         "label": 0
       }
     ]
+  },
+  "communities_flagged": [
+    {
+      "community_id": "s25_c881",
+      "size": 3,
+      "density": 0.333333,
+      "tx_count": 5,
+      "illicit_tx_count": 0,
+      "flagged_test_transactions": 4,
+      "flagged": 1
+    },
+    {
+      "community_id": "s26_c6203",
+      "size": 7,
+      "density": 0.238095,
+      "tx_count": 8,
+      "illicit_tx_count": 0,
+      "flagged_test_transactions": 3,
+      "flagged": 1
+    },
+    {
+      "community_id": "s27_c1660",
+      "size": 5,
+      "density": 0.25,
+      "tx_count": 7,
+      "illicit_tx_count": 0,
+      "flagged_test_transactions": 3,
+      "flagged": 1
+    },
+    {
+      "community_id": "s27_c10685",
+      "size": 6,
+      "density": 0.2,
+      "tx_count": 10,
+      "illicit_tx_count": 0,
+      "flagged_test_transactions": 2,
+      "flagged": 1
+    },
+    {
+      "community_id": "s27_c3178",
+      "size": 3,
+      "density": 0.333333,
+      "tx_count": 7,
+      "illicit_tx_count": 0,
+      "flagged_test_transactions": 2,
+      "flagged": 1
+    },
+    {
+      "community_id": "s25_c5488",
+      "size": 3,
+      "density": 0.5,
+      "tx_count": 6,
+      "illicit_tx_count": 0,
+      "flagged_test_transactions": 2,
+      "flagged": 1
+    },
+    {
+      "community_id": "s25_c5671",
+      "size": 3,
+      "density": 0.5,
+      "tx_count": 6,
+      "illicit_tx_count": 0,
+      "flagged_test_transactions": 2,
+      "flagged": 1
+    },
+    {
+      "community_id": "s26_c746",
+      "size": 3,
+      "density": 0.333333,
+      "tx_count": 6,
+      "illicit_tx_count": 0,
+      "flagged_test_transactions": 2,
+      "flagged": 1
+    },
+    {
+      "community_id": "s25_c2366",
+      "size": 4,
+      "density": 0.25,
+      "tx_count": 4,
+      "illicit_tx_count": 0,
+      "flagged_test_transactions": 2,
+      "flagged": 1
+    },
+    {
+      "community_id": "s26_c588",
+      "size": 3,
+      "density": 0.333333,
+      "tx_count": 3,
+      "illicit_tx_count": 0,
+      "flagged_test_transactions": 2,
+      "flagged": 1
+    },
+    {
+      "community_id": "s28_c4553",
+      "size": 5,
+      "density": 0.2,
+      "tx_count": 3,
+      "illicit_tx_count": 0,
+      "flagged_test_transactions": 2,
+      "flagged": 1
+    },
+    {
+      "community_id": "s25_c668",
+      "size": 5,
+      "density": 0.2,
+      "tx_count": 2,
+      "illicit_tx_count": 0,
+      "flagged_test_transactions": 2,
+      "flagged": 1
+    },
+    {
+      "community_id": "s25_c9314",
+      "size": 3,
+      "density": 0.333333,
+      "tx_count": 2,
+      "illicit_tx_count": 0,
+      "flagged_test_transactions": 2,
+      "flagged": 1
+    },
+    {
+      "community_id": "s27_c9892",
+      "size": 3,
+      "density": 0.333333,
+      "tx_count": 6,
+      "illicit_tx_count": 0,
+      "flagged_test_transactions": 1,
+      "flagged": 1
+    },
+    {
+      "community_id": "s25_c6524",
+      "size": 3,
+      "density": 0.333333,
+      "tx_count": 4,
+      "illicit_tx_count": 0,
+      "flagged_test_transactions": 1,
+      "flagged": 1
+    },
+    {
+      "community_id": "s26_c601",
+      "size": 5,
+      "density": 0.2,
+      "tx_count": 3,
+      "illicit_tx_count": 0,
+      "flagged_test_transactions": 1,
+      "flagged": 1
+    },
+    {
+      "community_id": "s25_c6489",
+      "size": 4,
+      "density": 0.25,
+      "tx_count": 2,
+      "illicit_tx_count": 0,
+      "flagged_test_transactions": 1,
+      "flagged": 1
+    },
+    {
+      "community_id": "s27_c1490",
+      "size": 3,
+      "density": 0.333333,
+      "tx_count": 2,
+      "illicit_tx_count": 0,
+      "flagged_test_transactions": 1,
+      "flagged": 1
+    }
+  ],
+  "community_flagging_summary": {
+    "num_communities_evaluated": 15616,
+    "num_flagged_communities": 18,
+    "metrics_note": "Aggregate transaction precision/recall are not included in this community export."
   }
 }

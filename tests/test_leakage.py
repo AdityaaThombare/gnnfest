@@ -12,6 +12,7 @@ from src.features import (
     build_g2_account_history_features,
 )
 from src.graph import compute_rolling_past_communities
+from src.graph import evaluate_and_flag_communities
 from src.propagation import compute_past_only_risk_propagation
 from src.rules import run_rule_engine_and_structural_stats
 
@@ -122,3 +123,39 @@ def test_time_split_is_strictly_chronological() -> None:
     te = df[df["split"] == "test"]["ts_sec"]
     assert tr.max() < va.min()
     assert va.max() < te.min()
+
+
+def test_community_flags_use_only_prior_timestamps_and_not_test_labels() -> None:
+    df = pd.DataFrame(
+        {
+            "ts_sec": [1, 2, 3, 3, 4],
+            "split": ["train", "val", "test", "test", "test"],
+            "sender_id": ["a", "a", "a", "b", "a"],
+            "receiver_id": ["b", "b", "b", "a", "b"],
+            "amount_paid": [10.0] * 5,
+            "label": [0, 0, 1, 0, 1],
+        }
+    )
+    comm = pd.DataFrame(
+        {
+            "sender_comm_id": ["s1_c0"] * 5,
+            "receiver_comm_id": ["s1_c0"] * 5,
+            "sender_comm_size": [2] * 5,
+            "receiver_comm_size": [2] * 5,
+            "sender_comm_density": [1.0] * 5,
+            "receiver_comm_density": [1.0] * 5,
+        }
+    )
+    rules = np.array([True, True, False, False, False])
+    cfg = {
+        "min_size": 2,
+        "min_density": 0.0,
+        "min_internal_flow_ratio": 0.0,
+        "min_rule_alert_share": 0.1,
+    }
+    report_a, _ = evaluate_and_flag_communities(df, comm, rules, cfg, split_filter="test")
+    altered = df.copy()
+    altered.loc[altered["split"] == "test", "label"] = 0
+    report_b, _ = evaluate_and_flag_communities(altered, comm, rules, cfg, split_filter="test")
+    assert report_a["flagged"].tolist() == report_b["flagged"].tolist()
+    assert report_a["flagged"].tolist() == [1]

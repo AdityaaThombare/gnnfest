@@ -152,8 +152,12 @@ def compute_rolling_past_communities(
                                      "num_edges": len(edge_counts), "num_communities": len(comm_stats)})
 
         if end > start:
-            su = pd.Series(senders[start:end], copy=False).map(acc_to_comm).fillna("none").to_numpy(dtype=object)
-            rv = pd.Series(receivers[start:end], copy=False).map(acc_to_comm).fillna("none").to_numpy(dtype=object)
+            su = pd.Series(senders[start:end], copy=False).map(acc_to_comm).astype(object).where(
+                lambda s: s.notna(), "none"
+            ).to_numpy(dtype=object)
+            rv = pd.Series(receivers[start:end], copy=False).map(acc_to_comm).astype(object).where(
+                lambda s: s.notna(), "none"
+            ).to_numpy(dtype=object)
             sender_comm_id[start:end] = su
             receiver_comm_id[start:end] = rv
             same_community[start:end] = ((su != "none") & (su == rv)).astype(np.int8)
@@ -201,143 +205,106 @@ def evaluate_and_flag_communities(
     split_filter: str = "test",
     seed: int = 42,
 ) -> Tuple[pd.DataFrame, Dict[str, Any]]:
+    """Evaluate community flags prospectively using rolling past-only assignments.
+
+    A transaction is scored before its timestamp group updates community history.
+    Its community assignment/size/density comes from ``compute_rolling_past_communities``;
+    rule-hit and internal-flow rates come only from earlier transaction groups. Labels
+    are read only after flags are fixed, for retrospective metric calculation.
     """
-    Step 3b: Build communities on past/train+val graph or snapshot assignments,
-    compute size, density, internal vs external flow, share of rule alerts,
-    flag suspicious communities, and evaluate flagged communities against labels.
-    """
-    sub_mask = (df["split"] == split_filter).to_numpy()
-    if not sub_mask.any():
-        sub_mask = np.ones(len(df), dtype=bool)
-
-    sub_df = df[sub_mask].reset_index(drop=True)
-    sub_rules = rule_any_mask[sub_mask]
-
-    # Build collapsed directed graph for the evaluated slice to partition accounts cleanly
-    edge_counts: Dict[Tuple[str, str], int] = defaultdict(int)
-    for u, v in zip(sub_df["sender_id"].to_numpy(), sub_df["receiver_id"].to_numpy()):
-        edge_counts[(u, v)] += 1
-
-    acc_to_comm, comm_stats, _ = _run_louvain_on_edge_dict(edge_counts, seed=seed)
-    if not acc_to_comm:
-        return pd.DataFrame(), {"num_communities": 0, "num_flagged": 0}
-
-    # Aggregate internal/external flow, rule alerts, and ground-truth laundering counts per community
-    internal_flow: Dict[str, float] = defaultdict(float)
-    external_flow: Dict[str, float] = defaultdict(float)
-    tx_count: Dict[str, int] = defaultdict(int)
-    rule_hits: Dict[str, int] = defaultdict(int)
-    illicit_tx: Dict[str, int] = defaultdict(int)
-
-    senders = sub_df["sender_id"].to_numpy()
-    receivers = sub_df["receiver_id"].to_numpy()
-    amounts = sub_df["amount_paid"].to_numpy()
-    labels = sub_df["label"].to_numpy()
-
-    for i in range(len(sub_df)):
-        u = senders[i]
-        v = receivers[i]
-        amt = float(amounts[i])
-        hit = int(sub_rules[i])
-        lbl = int(labels[i])
-
-        cu = acc_to_comm.get(u, "none")
-        cv = acc_to_comm.get(v, "none")
-        if cu == cv and cu != "none":
-            internal_flow[cu] += amt
-            tx_count[cu] += 1
-            rule_hits[cu] += hit
-            illicit_tx[cu] += lbl
-        else:
-            if cu != "none":
-                external_flow[cu] += amt
-                tx_count[cu] += 1
-                rule_hits[cu] += hit
-                illicit_tx[cu] += lbl
-            if cv != "none":
-                external_flow[cv] += amt
-                tx_count[cv] += 1
-                rule_hits[cv] += hit
-                illicit_tx[cv] += lbl
+    if len(df) != len(comm_df) or len(df) != len(rule_any_mask):
+        raise ValueError("df, comm_df, and rule_any_mask must have equal lengths")
+    if "ts_sec" not in df or "split" not in df or "label" not in df:
+        raise ValueError("df must contain ts_sec, split, and label columns")
 
     min_size = int(cfg_flag.get("min_size", 3))
     min_density = float(cfg_flag.get("min_density", 0.20))
     min_int_ratio = float(cfg_flag.get("min_internal_flow_ratio", 0.50))
     min_rule_share = float(cfg_flag.get("min_rule_alert_share", 0.10))
+    n = len(df)
+    ts = df["ts_sec"].to_numpy()
+    splits = df["split"].to_numpy()
+    labels = df["label"].to_numpy(dtype=np.int8)
+    rules = np.asarray(rule_any_mask, dtype=bool)
+    senders = df["sender_id"].to_numpy()
+    receivers = df["receiver_id"].to_numpy()
+    amounts = df["amount_paid"].to_numpy(dtype=np.float64)
+    sc = comm_df["sender_comm_id"].to_numpy()
+    rc = comm_df["receiver_comm_id"].to_numpy()
+    ss = comm_df["sender_comm_size"].to_numpy()
+    rs = comm_df["receiver_comm_size"].to_numpy()
+    sd = comm_df["sender_comm_density"].to_numpy()
+    rd = comm_df["receiver_comm_density"].to_numpy()
+    target = splits == split_filter
 
+    # State keyed by snapshot-specific community ID. Each entry tracks prior endpoint
+    # activity, prior rule hits, and prior within-community volume (labels never enter).
+    hist: Dict[str, List[float]] = defaultdict(lambda: [0.0, 0.0, 0.0, 0.0])
+    flagged_tx = np.zeros(n, dtype=bool)
+    flagged_seen: Dict[str, Dict[str, float]] = {}
+    i = 0
+    while i < n:
+        j = i + 1
+        while j < n and ts[j] == ts[i]:
+            j += 1
+        # Score the entire timestamp group from strictly earlier state.
+        for k in range(i, j):
+            cids = set()
+            if sc[k] != "none": cids.add(str(sc[k]))
+            if rc[k] != "none": cids.add(str(rc[k]))
+            for cid in cids:
+                cnt, hits, internal, total = hist[cid]
+                ratio = internal / total if total else 0.0
+                share = hits / cnt if cnt else 0.0
+                if (cnt > 0 and ratio >= min_int_ratio and share >= min_rule_share
+                        and ((cid == str(sc[k]) and ss[k] >= min_size and sd[k] >= min_density)
+                             or (cid == str(rc[k]) and rs[k] >= min_size and rd[k] >= min_density))):
+                    if target[k]:
+                        flagged_tx[k] = True
+                    rec = flagged_seen.setdefault(cid, {"size": 0.0, "density": 0.0, "n": 0.0})
+                    rec["size"] = max(rec["size"], float(ss[k] if cid == str(sc[k]) else rs[k]))
+                    rec["density"] = max(rec["density"], float(sd[k] if cid == str(sc[k]) else rd[k]))
+                    rec["n"] += float(target[k])
+        # Only after scoring the timestamp, update history from its transactions.
+        for k in range(i, j):
+            cu, cv = str(sc[k]), str(rc[k])
+            cids = {c for c in (cu, cv) if c != "none"}
+            for cid in cids:
+                h = hist[cid]
+                h[0] += 1.0
+                h[1] += float(rules[k])
+                h[3] += float(amounts[k])
+                if cu == cv == cid:
+                    h[2] += float(amounts[k])
+        i = j
+
+    # Metrics are computed on target rows only, after their predictions are fixed.
+    stats: Dict[str, Dict[str, float]] = defaultdict(lambda: {"n": 0.0, "positives": 0.0, "flagged": 0.0})
+    for k in np.flatnonzero(target):
+        for cid in {str(sc[k]), str(rc[k])} - {"none"}:
+            row = stats[cid]
+            row["n"] += 1
+            row["positives"] += float(labels[k] == 1)
+            row["flagged"] += float(flagged_tx[k])
     rows = []
-    for cid, (sz, den) in comm_stats.items():
-        if sz < 2:
-            continue
-        inf = internal_flow[cid]
-        exf = external_flow[cid]
-        tot_f = inf + exf
-        int_ratio = inf / tot_f if tot_f > 0 else 0.0
-        n_tx = tx_count[cid]
-        r_share = rule_hits[cid] / n_tx if n_tx > 0 else 0.0
-        il_cnt = illicit_tx[cid]
-        flagged = int(
-            (sz >= min_size)
-            and (den >= min_density)
-            and (int_ratio >= min_int_ratio)
-            and (r_share >= min_rule_share)
-        )
-        rows.append(
-            {
-                "community_id": cid,
-                "size": sz,
-                "density": round(den, 6),
-                "internal_flow": round(inf, 2),
-                "external_flow": round(exf, 2),
-                "internal_flow_ratio": round(int_ratio, 6),
-                "tx_count": n_tx,
-                "rule_alert_count": rule_hits[cid],
-                "rule_alert_share": round(r_share, 6),
-                "illicit_tx_count": il_cnt,
-                "is_illicit_community": int(il_cnt > 0),
-                "flagged": flagged,
-            }
-        )
-
-    comm_report_df = pd.DataFrame(rows)
-    if comm_report_df.empty:
-        return comm_report_df, {"num_communities": 0, "num_flagged": 0}
-
-    y_true = comm_report_df["is_illicit_community"].to_numpy()
-    y_pred = comm_report_df["flagged"].to_numpy()
-    tp = int(((y_true == 1) & (y_pred == 1)).sum())
-    fp = int(((y_true == 0) & (y_pred == 1)).sum())
-    fn = int(((y_true == 1) & (y_pred == 0)).sum())
-
-    prec = tp / (tp + fp) if (tp + fp) > 0 else 0.0
-    rec = tp / (tp + fn) if (tp + fn) > 0 else 0.0
-    f1 = 2 * prec * rec / (prec + rec) if (prec + rec) > 0 else 0.0
-
-    # Also compute fraction of illicit transactions touching flagged communities
-    flagged_cids = set(comm_report_df[comm_report_df["flagged"] == 1]["community_id"])
-    flagged_accounts = {acc for acc, cid in acc_to_comm.items() if cid in flagged_cids}
-    il_mask = labels == 1
-    total_illicit_tx = int(il_mask.sum())
-    captured_illicit_tx = int(
-        sum(
-            1
-            for i in np.where(il_mask)[0]
-            if senders[i] in flagged_accounts or receivers[i] in flagged_accounts
-        )
-    )
-
-    summary = {
-        "split": split_filter,
-        "num_communities": int(len(comm_report_df)),
-        "num_flagged": int(y_pred.sum()),
-        "num_illicit_communities": int(y_true.sum()),
-        "community_precision": round(prec, 6),
-        "community_recall": round(rec, 6),
-        "community_f1": round(f1, 6),
-        "illicit_tx_captured_by_flagged_communities": captured_illicit_tx,
-        "total_illicit_tx": total_illicit_tx,
-        "illicit_tx_capture_rate": round(
-            captured_illicit_tx / total_illicit_tx if total_illicit_tx > 0 else 0.0, 6
-        ),
-    }
-    return comm_report_df, summary
+    for cid, st in stats.items():
+        seen = flagged_seen.get(cid, {})
+        rows.append({"community_id": cid, "size": int(seen.get("size", 0)),
+                     "density": round(seen.get("density", 0.0), 6),
+                     "tx_count": int(st["n"]), "illicit_tx_count": int(st["positives"]),
+                     "flagged_test_transactions": int(st["flagged"]),
+                     "flagged": int(cid in flagged_seen)})
+    report = pd.DataFrame(rows)
+    y = labels[target]
+    pred = flagged_tx[target]
+    tp = int(np.sum(pred & (y == 1)))
+    fp = int(np.sum(pred & (y == 0)))
+    fn = int(np.sum(~pred & (y == 1)))
+    precision = tp / (tp + fp) if tp + fp else 0.0
+    recall = tp / (tp + fn) if tp + fn else 0.0
+    summary = {"split": split_filter, "evaluation_method": "strictly_past_only_timestamp_grouped",
+               "num_communities_evaluated": int(len(report)), "num_flagged": int(pred.sum()),
+               "true_positives": tp, "false_positives": fp, "false_negatives": fn,
+               "transaction_precision": round(precision, 6), "transaction_recall": round(recall, 6),
+               "total_test_transactions": int(target.sum()), "total_illicit_tx": int((y == 1).sum())}
+    return report, summary
