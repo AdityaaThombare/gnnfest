@@ -1,0 +1,454 @@
+{
+  "model": "M3_temporal_account_gnn_G1_G2_G3_G4_G5",
+  "architecture": "Temporal transaction-edge classifier with directed account memory updates",
+  "evaluation_protocol": "chronological; each hour scored before that hour updates account memory",
+  "context_policy": "training, then earlier unlabeled validation/test transactions update memory sequentially",
+  "train_label_policy": "training labels used only for supervised loss; labels never enter message passing",
+  "seeds": [
+    42,
+    123,
+    2024
+  ],
+  "seed_mean_std": {
+    "best_validation": {
+      "pr_auc": {
+        "mean": 0.2581692670308989,
+        "std": 0.03488306723236311
+      },
+      "roc_auc": {
+        "mean": 0.9748149757741341,
+        "std": 0.0012560934101107893
+      },
+      "f1": {
+        "mean": 0.33814389875380385,
+        "std": 0.022858621679235695
+      },
+      "precision": {
+        "mean": 0.3968437434455456,
+        "std": 0.009508061959327279
+      },
+      "recall": {
+        "mean": 0.2955380577427822,
+        "std": 0.030328308295337093
+      }
+    },
+    "test": {
+      "pr_auc": {
+        "mean": 0.22549641588088576,
+        "std": 0.03601594253763225
+      },
+      "roc_auc": {
+        "mean": 0.9680399029635058,
+        "std": 0.00406876179424935
+      },
+      "f1": {
+        "mean": 0.2912436568425398,
+        "std": 0.040293969736638485
+      },
+      "precision": {
+        "mean": 0.3175084998056838,
+        "std": 0.0442436713012822
+      },
+      "recall": {
+        "mean": 0.2691686844229217,
+        "std": 0.03746294742623139
+      },
+      "recall_at_0_1pct": {
+        "mean": 0.258272800645682,
+        "std": 0.03737154770876587
+      },
+      "recall_at_1_0pct": {
+        "mean": 0.556093623890234,
+        "std": 0.032248770014539234
+      }
+    }
+  },
+  "seed_results": [
+    {
+      "model": "M3_temporal_account_gnn",
+      "architecture": "Temporal transaction-edge classifier with directed account memory updates",
+      "evaluation_protocol": "chronological; each hour scored before that hour updates account memory",
+      "context_policy": "training, then earlier unlabeled validation/test transactions update memory sequentially",
+      "train_label_policy": "training labels used only for supervised loss; labels never enter message passing",
+      "seed": 42,
+      "hidden_dim": 32,
+      "negative_ratio": 20,
+      "bptt_hours": 6,
+      "best_epoch": 8,
+      "epochs_run": 8,
+      "best_validation": {
+        "pr_auc": 0.21652368115720957,
+        "roc_auc": 0.9735824838585098,
+        "threshold": 0.9951179027557373,
+        "f1": 0.31018078020932444,
+        "precision": 0.3918269230769231,
+        "recall": 0.2566929133858268
+      },
+      "test": {
+        "pr_auc": 0.18196571315150825,
+        "roc_auc": 0.9660099166613099,
+        "threshold": 0.9951179027557373,
+        "f1": 0.25417201540436457,
+        "precision": 0.27049180327868855,
+        "recall": 0.2397094430992736,
+        "recall_at_0_1pct": 0.22276029055690072,
+        "recall_at_1_0pct": 0.5472154963680388
+      },
+      "epoch_log": [
+        {
+          "epoch": 1,
+          "train_loss": 0.662858074758111,
+          "val_pr_auc": 0.01738095694635558,
+          "val_roc_auc": 0.8833842346016105,
+          "seconds": 7.697327199974097
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.4273070087277792,
+          "val_pr_auc": 0.025533015418841558,
+          "val_roc_auc": 0.9516093796364302,
+          "seconds": 6.752317100006621
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.25642294424578427,
+          "val_pr_auc": 0.05980709514420112,
+          "val_roc_auc": 0.9658404832902148,
+          "seconds": 6.804877699993085
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.21073749497896288,
+          "val_pr_auc": 0.11989900768842933,
+          "val_roc_auc": 0.9707450908479495,
+          "seconds": 6.926620499987621
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.19169502566015817,
+          "val_pr_auc": 0.16540707708826616,
+          "val_roc_auc": 0.9723791960642383,
+          "seconds": 6.967010399966966
+        },
+        {
+          "epoch": 6,
+          "train_loss": 0.18645026610513044,
+          "val_pr_auc": 0.17674876258951416,
+          "val_roc_auc": 0.9721458514765877,
+          "seconds": 7.033490700006951
+        },
+        {
+          "epoch": 7,
+          "train_loss": 0.17998401414815005,
+          "val_pr_auc": 0.20796869989076827,
+          "val_roc_auc": 0.9735873073128312,
+          "seconds": 6.737464200006798
+        },
+        {
+          "epoch": 8,
+          "train_loss": 0.1816649265526756,
+          "val_pr_auc": 0.21652368115720957,
+          "val_roc_auc": 0.9735824838585098,
+          "seconds": 6.806888399994932
+        }
+      ],
+      "split_stats": {
+        "train": {
+          "rows": 1924876,
+          "positives": 2331,
+          "positive_rate": 0.0012109870973506865,
+          "start": "2022-09-03 00:00:00",
+          "end": "2022-09-08 02:28:00"
+        },
+        "val": {
+          "rows": 641369,
+          "positives": 635,
+          "positive_rate": 0.0009900696790770991,
+          "start": "2022-09-08 02:29:00",
+          "end": "2022-09-09 07:44:00"
+        },
+        "test": {
+          "rows": 641622,
+          "positives": 826,
+          "positive_rate": 0.0012873623410668586,
+          "start": "2022-09-09 07:45:00",
+          "end": "2022-09-10 23:59:00"
+        }
+      },
+      "account_nodes": 387855,
+      "transaction_edges": 3207867,
+      "hour_blocks": 194,
+      "device": "cuda"
+    },
+    {
+      "model": "M3_temporal_account_gnn",
+      "architecture": "Temporal transaction-edge classifier with directed account memory updates",
+      "evaluation_protocol": "chronological; each hour scored before that hour updates account memory",
+      "context_policy": "training, then earlier unlabeled validation/test transactions update memory sequentially",
+      "train_label_policy": "training labels used only for supervised loss; labels never enter message passing",
+      "seed": 123,
+      "hidden_dim": 32,
+      "negative_ratio": 20,
+      "bptt_hours": 6,
+      "best_epoch": 7,
+      "epochs_run": 8,
+      "best_validation": {
+        "pr_auc": 0.25609060909156056,
+        "roc_auc": 0.9743233504664888,
+        "threshold": 0.9905746579170227,
+        "f1": 0.33807829181494664,
+        "precision": 0.3885480572597137,
+        "recall": 0.2992125984251969
+      },
+      "test": {
+        "pr_auc": 0.22435913387676804,
+        "roc_auc": 0.9643921071940986,
+        "threshold": 0.9905746579170227,
+        "f1": 0.27230046948356806,
+        "precision": 0.30526315789473685,
+        "recall": 0.2457627118644068,
+        "recall_at_0_1pct": 0.24213075060532688,
+        "recall_at_1_0pct": 0.5217917675544794
+      },
+      "epoch_log": [
+        {
+          "epoch": 1,
+          "train_loss": 0.6634937844625334,
+          "val_pr_auc": 0.007601534546274527,
+          "val_roc_auc": 0.8827098321219151,
+          "seconds": 7.215599000046495
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.4318134805293587,
+          "val_pr_auc": 0.030872974397978564,
+          "val_roc_auc": 0.9442998518259411,
+          "seconds": 6.830545600038022
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.28526222990538047,
+          "val_pr_auc": 0.1449148326072427,
+          "val_roc_auc": 0.963952351005708,
+          "seconds": 6.665679299971089
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.2365733828486466,
+          "val_pr_auc": 0.19624515644641327,
+          "val_roc_auc": 0.9668550640334759,
+          "seconds": 6.822921600018162
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.21928353759089136,
+          "val_pr_auc": 0.19963306547358603,
+          "val_roc_auc": 0.9685910418339361,
+          "seconds": 6.744063600024674
+        },
+        {
+          "epoch": 6,
+          "train_loss": 0.2142297503788297,
+          "val_pr_auc": 0.22151652559640128,
+          "val_roc_auc": 0.9739134994022235,
+          "seconds": 6.940564899996389
+        },
+        {
+          "epoch": 7,
+          "train_loss": 0.1908261592431766,
+          "val_pr_auc": 0.25609060909156056,
+          "val_roc_auc": 0.9743233504664888,
+          "seconds": 6.851319200010039
+        },
+        {
+          "epoch": 8,
+          "train_loss": 0.17499868656561626,
+          "val_pr_auc": 0.2224044575498056,
+          "val_roc_auc": 0.9723409549810357,
+          "seconds": 6.924846099980641
+        }
+      ],
+      "split_stats": {
+        "train": {
+          "rows": 1924876,
+          "positives": 2331,
+          "positive_rate": 0.0012109870973506865,
+          "start": "2022-09-03 00:00:00",
+          "end": "2022-09-08 02:28:00"
+        },
+        "val": {
+          "rows": 641369,
+          "positives": 635,
+          "positive_rate": 0.0009900696790770991,
+          "start": "2022-09-08 02:29:00",
+          "end": "2022-09-09 07:44:00"
+        },
+        "test": {
+          "rows": 641622,
+          "positives": 826,
+          "positive_rate": 0.0012873623410668586,
+          "start": "2022-09-09 07:45:00",
+          "end": "2022-09-10 23:59:00"
+        }
+      },
+      "account_nodes": 387855,
+      "transaction_edges": 3207867,
+      "hour_blocks": 194,
+      "device": "cuda"
+    },
+    {
+      "model": "M3_temporal_account_gnn",
+      "architecture": "Temporal transaction-edge classifier with directed account memory updates",
+      "evaluation_protocol": "chronological; each hour scored before that hour updates account memory",
+      "context_policy": "training, then earlier unlabeled validation/test transactions update memory sequentially",
+      "train_label_policy": "training labels used only for supervised loss; labels never enter message passing",
+      "seed": 2024,
+      "hidden_dim": 32,
+      "negative_ratio": 20,
+      "bptt_hours": 6,
+      "best_epoch": 8,
+      "epochs_run": 8,
+      "best_validation": {
+        "pr_auc": 0.30189351084392657,
+        "roc_auc": 0.9765390929974036,
+        "threshold": 0.9873037934303284,
+        "f1": 0.36617262423714037,
+        "precision": 0.41015625,
+        "recall": 0.33070866141732286
+      },
+      "test": {
+        "pr_auc": 0.27016440061438096,
+        "roc_auc": 0.9737176850351092,
+        "threshold": 0.9873037934303284,
+        "f1": 0.3472584856396867,
+        "precision": 0.37677053824362605,
+        "recall": 0.3220338983050847,
+        "recall_at_0_1pct": 0.3099273607748184,
+        "recall_at_1_0pct": 0.5992736077481841
+      },
+      "epoch_log": [
+        {
+          "epoch": 1,
+          "train_loss": 0.667425847150446,
+          "val_pr_auc": 0.012122027093349436,
+          "val_roc_auc": 0.9168833890777184,
+          "seconds": 7.095678800018504
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.4402727730632798,
+          "val_pr_auc": 0.02795993477153143,
+          "val_roc_auc": 0.9611378979752282,
+          "seconds": 6.872196999960579
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.23333511228968457,
+          "val_pr_auc": 0.0924738937928963,
+          "val_roc_auc": 0.9722783360982479,
+          "seconds": 6.918101800023578
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.19883583383104667,
+          "val_pr_auc": 0.16075393853163616,
+          "val_roc_auc": 0.9725632959483057,
+          "seconds": 6.950255399977323
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.19386786422351512,
+          "val_pr_auc": 0.19514054032504768,
+          "val_roc_auc": 0.9730842990626228,
+          "seconds": 6.770339299982879
+        },
+        {
+          "epoch": 6,
+          "train_loss": 0.1921802287906166,
+          "val_pr_auc": 0.19132463006465622,
+          "val_roc_auc": 0.9716190282655407,
+          "seconds": 7.0249684999580495
+        },
+        {
+          "epoch": 7,
+          "train_loss": 0.1940705437001174,
+          "val_pr_auc": 0.23788813664652358,
+          "val_roc_auc": 0.9747268124507501,
+          "seconds": 6.768222299986519
+        },
+        {
+          "epoch": 8,
+          "train_loss": 0.190553204194317,
+          "val_pr_auc": 0.30189351084392657,
+          "val_roc_auc": 0.9765390929974036,
+          "seconds": 6.7515944999759085
+        }
+      ],
+      "split_stats": {
+        "train": {
+          "rows": 1924876,
+          "positives": 2331,
+          "positive_rate": 0.0012109870973506865,
+          "start": "2022-09-03 00:00:00",
+          "end": "2022-09-08 02:28:00"
+        },
+        "val": {
+          "rows": 641369,
+          "positives": 635,
+          "positive_rate": 0.0009900696790770991,
+          "start": "2022-09-08 02:29:00",
+          "end": "2022-09-09 07:44:00"
+        },
+        "test": {
+          "rows": 641622,
+          "positives": 826,
+          "positive_rate": 0.0012873623410668586,
+          "start": "2022-09-09 07:45:00",
+          "end": "2022-09-10 23:59:00"
+        }
+      },
+      "account_nodes": 387855,
+      "transaction_edges": 3207867,
+      "hour_blocks": 194,
+      "device": "cuda"
+    }
+  ],
+  "split_stats": {
+    "train": {
+      "rows": 1924876,
+      "positives": 2331,
+      "positive_rate": 0.0012109870973506865,
+      "start": "2022-09-03 00:00:00",
+      "end": "2022-09-08 02:28:00"
+    },
+    "val": {
+      "rows": 641369,
+      "positives": 635,
+      "positive_rate": 0.0009900696790770991,
+      "start": "2022-09-08 02:29:00",
+      "end": "2022-09-09 07:44:00"
+    },
+    "test": {
+      "rows": 641622,
+      "positives": 826,
+      "positive_rate": 0.0012873623410668586,
+      "start": "2022-09-09 07:45:00",
+      "end": "2022-09-10 23:59:00"
+    }
+  },
+  "account_nodes": 387855,
+  "transaction_edges": 3207867,
+  "hour_blocks": 194,
+  "device": "cuda",
+  "mode": "sample",
+  "feature_groups": [
+    "G1",
+    "G2",
+    "G3",
+    "G4",
+    "G5"
+  ],
+  "total_seconds": 0.0,
+  "prediction_note": "Dashboard cases use the saved seed 42 checkpoint; reported test metrics are means and standard deviations across all configured seeds.",
+  "prediction_seed": 42
+}

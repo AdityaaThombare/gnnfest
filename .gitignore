@@ -1,6 +1,7 @@
 # Local Python environments and interpreter/test caches
 .venv/
 .venv_multignn/
+work/
 __pycache__/
 .pytest_cache/
 .cache/
@@ -27,5 +28,7 @@ results/feature_cache_metadata.json
 results/smoke_phase1/
 results/test_probs_phase1/
 results/checkpoints_phase1/
+results/temporal_gnn_g2_baseline/
+results/temporal_gnn_seed_*/temporal_gnn_predictions.csv
 config.local.yaml
 cache/

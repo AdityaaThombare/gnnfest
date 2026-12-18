@@ -61,6 +61,24 @@
       "recall_at_0_1pct_std": 0.014871,
       "recall_at_1_0pct_mean": 0.594027,
       "recall_at_1_0pct_std": 0.01228
+    },
+    {
+      "model": "M3 (Temporal GNN)",
+      "n_seeds": 3,
+      "pr_auc_mean": 0.22549641588088576,
+      "pr_auc_std": 0.03601594253763225,
+      "roc_auc_mean": 0.9680399029635058,
+      "roc_auc_std": 0.00406876179424935,
+      "minority_f1_mean": 0.2912436568425398,
+      "minority_f1_std": 0.040293969736638485,
+      "precision_mean": 0.3175084998056838,
+      "precision_std": 0.0442436713012822,
+      "recall_mean": 0.2691686844229217,
+      "recall_std": 0.03746294742623139,
+      "recall_at_0_1pct_mean": 0.258272800645682,
+      "recall_at_0_1pct_std": 0.03737154770876587,
+      "recall_at_1_0pct_mean": 0.556093623890234,
+      "recall_at_1_0pct_std": 0.032248770014539234
     }
   ],
   "rule_metrics_test": [
@@ -1575,5 +1593,1191 @@
     "num_communities_evaluated": 15616,
     "num_flagged_communities": 18,
     "metrics_note": "Aggregate transaction precision/recall are not included in this community export."
+  },
+  "temporal_gnn": {
+    "architecture": "Temporal transaction-edge classifier with directed account memory updates",
+    "evaluation_protocol": "chronological; each hour scored before that hour updates account memory",
+    "context_policy": "training, then earlier unlabeled validation/test transactions update memory sequentially",
+    "train_label_policy": "training labels used only for supervised loss; labels never enter message passing",
+    "account_nodes": 387855,
+    "transaction_edges": 3207867,
+    "hour_blocks": 194,
+    "metrics": {
+      "model": "M3 (Temporal GNN)",
+      "n_seeds": 3,
+      "pr_auc_mean": 0.22549641588088576,
+      "pr_auc_std": 0.03601594253763225,
+      "roc_auc_mean": 0.9680399029635058,
+      "roc_auc_std": 0.00406876179424935,
+      "minority_f1_mean": 0.2912436568425398,
+      "minority_f1_std": 0.040293969736638485,
+      "precision_mean": 0.3175084998056838,
+      "precision_std": 0.0442436713012822,
+      "recall_mean": 0.2691686844229217,
+      "recall_std": 0.03746294742623139,
+      "recall_at_0_1pct_mean": 0.258272800645682,
+      "recall_at_0_1pct_std": 0.03737154770876587,
+      "recall_at_1_0pct_mean": 0.556093623890234,
+      "recall_at_1_0pct_std": 0.032248770014539234
+    },
+    "selected_prediction_seed": 42,
+    "selected_prediction_threshold": 0.9951179027557373,
+    "cases_note": "The prior edges shown are a small previous-24-hour context excerpt; model memory includes all earlier observed transfers. Dataset labels are synthetic benchmark labels.",
+    "cases": [
+      {
+        "rank": 1,
+        "tx_id": 2876200,
+        "timestamp": "2022-09-09 19:20:00",
+        "sender_id": "021749_801F05EF0",
+        "receiver_id": "01502_8004FDA60",
+        "amount_paid": 9667383.73,
+        "payment_format": "ACH",
+        "label": 1,
+        "score": 0.9991441,
+        "validation_threshold_seed42": 0.9951179027557373,
+        "prior_context": [
+          {
+            "tx_id": 2414918,
+            "source": "002385_801DB71F0",
+            "target": "021749_801F05EF0",
+            "timestamp": "2022-09-09 02:04:00",
+            "amount": 15146.2
+          },
+          {
+            "tx_id": 2589303,
+            "source": "03459_800516AB0",
+            "target": "01502_8004FDA60",
+            "timestamp": "2022-09-09 08:36:00",
+            "amount": 146.59
+          },
+          {
+            "tx_id": 2646602,
+            "source": "001_80083F9A0",
+            "target": "021749_801F05EF0",
+            "timestamp": "2022-09-09 10:44:00",
+            "amount": 13930.6
+          },
+          {
+            "tx_id": 2717785,
+            "source": "021749_801F05EF0",
+            "target": "022806_801CD4740",
+            "timestamp": "2022-09-09 13:25:00",
+            "amount": 5134.86
+          }
+        ]
+      },
+      {
+        "rank": 2,
+        "tx_id": 3073472,
+        "timestamp": "2022-09-10 07:16:00",
+        "sender_id": "0232391_80C8966E0",
+        "receiver_id": "0139793_80F519ED0",
+        "amount_paid": 16114.69,
+        "payment_format": "ACH",
+        "label": 1,
+        "score": 0.99883395,
+        "validation_threshold_seed42": 0.9951179027557373,
+        "prior_context": [
+          {
+            "tx_id": 2713318,
+            "source": "0038478_80F0C94B0",
+            "target": "0139793_80F519ED0",
+            "timestamp": "2022-09-09 13:14:00",
+            "amount": 231.88
+          },
+          {
+            "tx_id": 2859279,
+            "source": "0232391_80C8966E0",
+            "target": "0232391_80C8966E0",
+            "timestamp": "2022-09-09 18:41:00",
+            "amount": 16894.15
+          },
+          {
+            "tx_id": 2859280,
+            "source": "0232391_80C8966E0",
+            "target": "017222_80EE57F40",
+            "timestamp": "2022-09-09 18:41:00",
+            "amount": 19796.29
+          },
+          {
+            "tx_id": 3039153,
+            "source": "0232391_80C8966E0",
+            "target": "01522_801C7C860",
+            "timestamp": "2022-09-10 03:04:00",
+            "amount": 11666.56
+          }
+        ]
+      },
+      {
+        "rank": 3,
+        "tx_id": 2717785,
+        "timestamp": "2022-09-09 13:25:00",
+        "sender_id": "021749_801F05EF0",
+        "receiver_id": "022806_801CD4740",
+        "amount_paid": 5134.86,
+        "payment_format": "ACH",
+        "label": 1,
+        "score": 0.998728,
+        "validation_threshold_seed42": 0.9951179027557373,
+        "prior_context": [
+          {
+            "tx_id": 2414918,
+            "source": "002385_801DB71F0",
+            "target": "021749_801F05EF0",
+            "timestamp": "2022-09-09 02:04:00",
+            "amount": 15146.2
+          },
+          {
+            "tx_id": 2594753,
+            "source": "033450_801CC96B0",
+            "target": "022806_801CD4740",
+            "timestamp": "2022-09-09 08:48:00",
+            "amount": 144.21
+          },
+          {
+            "tx_id": 2646602,
+            "source": "001_80083F9A0",
+            "target": "021749_801F05EF0",
+            "timestamp": "2022-09-09 10:44:00",
+            "amount": 13930.6
+          }
+        ]
+      },
+      {
+        "rank": 4,
+        "tx_id": 2882610,
+        "timestamp": "2022-09-09 19:34:00",
+        "sender_id": "008354_808434210",
+        "receiver_id": "0226041_8116CEC10",
+        "amount_paid": 990.97,
+        "payment_format": "ACH",
+        "label": 0,
+        "score": 0.99870217,
+        "validation_threshold_seed42": 0.9951179027557373,
+        "prior_context": [
+          {
+            "tx_id": 2749159,
+            "source": "0113865_80AC3E950",
+            "target": "0226041_8116CEC10",
+            "timestamp": "2022-09-09 14:36:00",
+            "amount": 499.44
+          },
+          {
+            "tx_id": 2757337,
+            "source": "0113865_80AC3E950",
+            "target": "0226041_8116CEC10",
+            "timestamp": "2022-09-09 14:54:00",
+            "amount": 463.24
+          }
+        ]
+      },
+      {
+        "rank": 5,
+        "tx_id": 3147466,
+        "timestamp": "2022-09-10 16:26:00",
+        "sender_id": "0232391_80C8966E0",
+        "receiver_id": "012004_8014EA0D0",
+        "amount_paid": 5620.46,
+        "payment_format": "ACH",
+        "label": 1,
+        "score": 0.9986804,
+        "validation_threshold_seed42": 0.9951179027557373,
+        "prior_context": [
+          {
+            "tx_id": 2859279,
+            "source": "0232391_80C8966E0",
+            "target": "0232391_80C8966E0",
+            "timestamp": "2022-09-09 18:41:00",
+            "amount": 16894.15
+          },
+          {
+            "tx_id": 2859280,
+            "source": "0232391_80C8966E0",
+            "target": "017222_80EE57F40",
+            "timestamp": "2022-09-09 18:41:00",
+            "amount": 19796.29
+          },
+          {
+            "tx_id": 3009201,
+            "source": "017769_808A57690",
+            "target": "012004_8014EA0D0",
+            "timestamp": "2022-09-10 00:15:00",
+            "amount": 4.44
+          },
+          {
+            "tx_id": 3039153,
+            "source": "0232391_80C8966E0",
+            "target": "01522_801C7C860",
+            "timestamp": "2022-09-10 03:04:00",
+            "amount": 11666.56
+          },
+          {
+            "tx_id": 3073471,
+            "source": "0232391_80C8966E0",
+            "target": "0232391_80C8966E0",
+            "timestamp": "2022-09-10 07:16:00",
+            "amount": 15029.81
+          },
+          {
+            "tx_id": 3073472,
+            "source": "0232391_80C8966E0",
+            "target": "0139793_80F519ED0",
+            "timestamp": "2022-09-10 07:16:00",
+            "amount": 16114.69
+          }
+        ]
+      },
+      {
+        "rank": 6,
+        "tx_id": 2775765,
+        "timestamp": "2022-09-09 15:36:00",
+        "sender_id": "017222_80495F410",
+        "receiver_id": "0133590_80CD71F30",
+        "amount_paid": 116810.8,
+        "payment_format": "ACH",
+        "label": 1,
+        "score": 0.9986204,
+        "validation_threshold_seed42": 0.9951179027557373,
+        "prior_context": [
+          {
+            "tx_id": 2381965,
+            "source": "033803_80495F500",
+            "target": "017222_80495F410",
+            "timestamp": "2022-09-09 00:50:00",
+            "amount": 419.71
+          },
+          {
+            "tx_id": 2704584,
+            "source": "01601_80571FD40",
+            "target": "017222_80495F410",
+            "timestamp": "2022-09-09 12:55:00",
+            "amount": 5530.22
+          },
+          {
+            "tx_id": 2746754,
+            "source": "0032564_80C76C960",
+            "target": "0133590_80CD71F30",
+            "timestamp": "2022-09-09 14:30:00",
+            "amount": 37861.65
+          },
+          {
+            "tx_id": 2746755,
+            "source": "0032564_80C76C960",
+            "target": "0133590_80CD71F30",
+            "timestamp": "2022-09-09 14:30:00",
+            "amount": 191201.73
+          }
+        ]
+      },
+      {
+        "rank": 7,
+        "tx_id": 3117527,
+        "timestamp": "2022-09-10 12:40:00",
+        "sender_id": "025075_802873390",
+        "receiver_id": "0214_80C4F7380",
+        "amount_paid": 379567.57,
+        "payment_format": "ACH",
+        "label": 1,
+        "score": 0.99859554,
+        "validation_threshold_seed42": 0.9951179027557373,
+        "prior_context": [
+          {
+            "tx_id": 2846192,
+            "source": "025075_802873390",
+            "target": "025075_802873390",
+            "timestamp": "2022-09-09 18:12:00",
+            "amount": 18827.77
+          },
+          {
+            "tx_id": 2846193,
+            "source": "025075_802873390",
+            "target": "0131167_8104787A0",
+            "timestamp": "2022-09-09 18:12:00",
+            "amount": 16067.62
+          },
+          {
+            "tx_id": 3024003,
+            "source": "025075_802873390",
+            "target": "0214621_80C1460F0",
+            "timestamp": "2022-09-10 01:13:00",
+            "amount": 15263.67
+          },
+          {
+            "tx_id": 3107464,
+            "source": "025075_802873390",
+            "target": "025075_802873390",
+            "timestamp": "2022-09-10 11:26:00",
+            "amount": 4794.46
+          },
+          {
+            "tx_id": 3107465,
+            "source": "025075_802873390",
+            "target": "017649_80EBECAD0",
+            "timestamp": "2022-09-10 11:26:00",
+            "amount": 4091.59
+          }
+        ]
+      },
+      {
+        "rank": 8,
+        "tx_id": 2610527,
+        "timestamp": "2022-09-09 09:23:00",
+        "sender_id": "020_8010CDC50",
+        "receiver_id": "003045_8016E89F0",
+        "amount_paid": 6312.29,
+        "payment_format": "ACH",
+        "label": 1,
+        "score": 0.9985844,
+        "validation_threshold_seed42": 0.9951179027557373,
+        "prior_context": [
+          {
+            "tx_id": 2218634,
+            "source": "003045_8016E89F0",
+            "target": "006030_812655830",
+            "timestamp": "2022-09-08 17:30:00",
+            "amount": 192.24
+          },
+          {
+            "tx_id": 2222287,
+            "source": "003045_8016E89F0",
+            "target": "006030_812655830",
+            "timestamp": "2022-09-08 17:41:00",
+            "amount": 1820.36
+          },
+          {
+            "tx_id": 2550225,
+            "source": "020_8010CDC50",
+            "target": "020_8010CDC50",
+            "timestamp": "2022-09-09 07:08:00",
+            "amount": 3256.75
+          },
+          {
+            "tx_id": 2550226,
+            "source": "020_8010CDC50",
+            "target": "01292_80064D1E0",
+            "timestamp": "2022-09-09 07:08:00",
+            "amount": 3816.2
+          },
+          {
+            "tx_id": 2591560,
+            "source": "031979_8016ED140",
+            "target": "003045_8016E89F0",
+            "timestamp": "2022-09-09 08:41:00",
+            "amount": 560.13
+          }
+        ]
+      },
+      {
+        "rank": 9,
+        "tx_id": 2713360,
+        "timestamp": "2022-09-09 13:15:00",
+        "sender_id": "0015040_8111CA220",
+        "receiver_id": "0020822_808F66DC0",
+        "amount_paid": 51424.51,
+        "payment_format": "ACH",
+        "label": 1,
+        "score": 0.99848723,
+        "validation_threshold_seed42": 0.9951179027557373,
+        "prior_context": [
+          {
+            "tx_id": 2171045,
+            "source": "0020822_808F66DC0",
+            "target": "009691_80F9FE640",
+            "timestamp": "2022-09-08 15:05:00",
+            "amount": 174.82
+          },
+          {
+            "tx_id": 2177177,
+            "source": "0020822_808F66DC0",
+            "target": "009691_80F9FE640",
+            "timestamp": "2022-09-08 15:23:00",
+            "amount": 2662.64
+          },
+          {
+            "tx_id": 2196385,
+            "source": "0015040_8111CA220",
+            "target": "0015040_8111CA220",
+            "timestamp": "2022-09-08 16:22:00",
+            "amount": 1529.63
+          },
+          {
+            "tx_id": 2196386,
+            "source": "0015040_8111CA220",
+            "target": "0038478_80EDE0B20",
+            "timestamp": "2022-09-08 16:22:00",
+            "amount": 1399.61
+          },
+          {
+            "tx_id": 2211523,
+            "source": "0015040_8111CA220",
+            "target": "0015040_8111CA220",
+            "timestamp": "2022-09-08 17:09:00",
+            "amount": 2911.89
+          },
+          {
+            "tx_id": 2211524,
+            "source": "0015040_8111CA220",
+            "target": "0210690_803F63CA0",
+            "timestamp": "2022-09-08 17:09:00",
+            "amount": 306913.49
+          },
+          {
+            "tx_id": 2308394,
+            "source": "0013067_8084BF680",
+            "target": "0020822_808F66DC0",
+            "timestamp": "2022-09-08 22:06:00",
+            "amount": 1072.78
+          },
+          {
+            "tx_id": 2310026,
+            "source": "0013067_8084BF680",
+            "target": "0020822_808F66DC0",
+            "timestamp": "2022-09-08 22:11:00",
+            "amount": 484.28
+          },
+          {
+            "tx_id": 2621149,
+            "source": "005627_8030205D0",
+            "target": "0020822_808F66DC0",
+            "timestamp": "2022-09-09 09:46:00",
+            "amount": 25509.26
+          },
+          {
+            "tx_id": 2624868,
+            "source": "005627_8030205D0",
+            "target": "0020822_808F66DC0",
+            "timestamp": "2022-09-09 09:54:00",
+            "amount": 11686.85
+          },
+          {
+            "tx_id": 2675300,
+            "source": "0015040_8111CA220",
+            "target": "0111443_807A67850",
+            "timestamp": "2022-09-09 11:49:00",
+            "amount": 3169.08
+          }
+        ]
+      },
+      {
+        "rank": 10,
+        "tx_id": 2739004,
+        "timestamp": "2022-09-09 14:13:00",
+        "sender_id": "0217680_806CB8600",
+        "receiver_id": "0012893_806CB8510",
+        "amount_paid": 468.61,
+        "payment_format": "ACH",
+        "label": 0,
+        "score": 0.9984773,
+        "validation_threshold_seed42": 0.9951179027557373,
+        "prior_context": [
+          {
+            "tx_id": 2259553,
+            "source": "027444_80479CBA0",
+            "target": "0012893_806CB8510",
+            "timestamp": "2022-09-08 19:35:00",
+            "amount": 97.76
+          },
+          {
+            "tx_id": 2264637,
+            "source": "027444_80479CBA0",
+            "target": "0012893_806CB8510",
+            "timestamp": "2022-09-08 19:51:00",
+            "amount": 93.65
+          },
+          {
+            "tx_id": 2372390,
+            "source": "0020898_8117273C0",
+            "target": "0012893_806CB8510",
+            "timestamp": "2022-09-09 00:29:00",
+            "amount": 7.2
+          },
+          {
+            "tx_id": 2669166,
+            "source": "027444_80479CBA0",
+            "target": "0012893_806CB8510",
+            "timestamp": "2022-09-09 11:35:00",
+            "amount": 93.65
+          },
+          {
+            "tx_id": 2675756,
+            "source": "027444_80479CBA0",
+            "target": "0012893_806CB8510",
+            "timestamp": "2022-09-09 11:50:00",
+            "amount": 97.76
+          }
+        ]
+      },
+      {
+        "rank": 11,
+        "tx_id": 2965885,
+        "timestamp": "2022-09-09 22:44:00",
+        "sender_id": "028800_80C329B20",
+        "receiver_id": "0127977_80C329B70",
+        "amount_paid": 3155.35,
+        "payment_format": "ACH",
+        "label": 0,
+        "score": 0.9984648,
+        "validation_threshold_seed42": 0.9951179027557373,
+        "prior_context": [
+          {
+            "tx_id": 2442149,
+            "source": "0022541_808C66A70",
+            "target": "028800_80C329B20",
+            "timestamp": "2022-09-09 03:05:00",
+            "amount": 4688.06
+          },
+          {
+            "tx_id": 2445672,
+            "source": "0022541_808C66A70",
+            "target": "028800_80C329B20",
+            "timestamp": "2022-09-09 03:13:00",
+            "amount": 4222.98
+          },
+          {
+            "tx_id": 2931434,
+            "source": "028800_80C329B20",
+            "target": "0127977_80C329B70",
+            "timestamp": "2022-09-09 21:26:00",
+            "amount": 4443.86
+          }
+        ]
+      },
+      {
+        "rank": 12,
+        "tx_id": 2760363,
+        "timestamp": "2022-09-09 15:01:00",
+        "sender_id": "0249176_812A70ED0",
+        "receiver_id": "0049508_812A70E80",
+        "amount_paid": 67023.89,
+        "payment_format": "ACH",
+        "label": 1,
+        "score": 0.9984505,
+        "validation_threshold_seed42": 0.9951179027557373,
+        "prior_context": [
+          {
+            "tx_id": 2186907,
+            "source": "0249176_812A70ED0",
+            "target": "0049508_812A70E80",
+            "timestamp": "2022-09-08 15:52:00",
+            "amount": 16583.43
+          },
+          {
+            "tx_id": 2278874,
+            "source": "0049508_812A70E80",
+            "target": "0121_812D14AF0",
+            "timestamp": "2022-09-08 20:34:00",
+            "amount": 1524.44
+          },
+          {
+            "tx_id": 2279192,
+            "source": "0049508_812A70E80",
+            "target": "0121_812D14AF0",
+            "timestamp": "2022-09-08 20:35:00",
+            "amount": 1453.79
+          },
+          {
+            "tx_id": 2283093,
+            "source": "0049508_812A70E80",
+            "target": "0121_812D14AF0",
+            "timestamp": "2022-09-08 20:47:00",
+            "amount": 5.79
+          },
+          {
+            "tx_id": 2286725,
+            "source": "0049508_812A70E80",
+            "target": "0121_812D14AF0",
+            "timestamp": "2022-09-08 20:58:00",
+            "amount": 2.08
+          },
+          {
+            "tx_id": 2585513,
+            "source": "0049508_812A70E80",
+            "target": "0249176_812A70ED0",
+            "timestamp": "2022-09-09 08:27:00",
+            "amount": 17758.14
+          },
+          {
+            "tx_id": 2656761,
+            "source": "0249176_812A70ED0",
+            "target": "0049508_812A70E80",
+            "timestamp": "2022-09-09 11:07:00",
+            "amount": 36946.4
+          },
+          {
+            "tx_id": 2720321,
+            "source": "0049508_812A70E80",
+            "target": "0121_812D14AF0",
+            "timestamp": "2022-09-09 13:30:00",
+            "amount": 2.08
+          },
+          {
+            "tx_id": 2724357,
+            "source": "0049508_812A70E80",
+            "target": "0121_812D14AF0",
+            "timestamp": "2022-09-09 13:39:00",
+            "amount": 1524.44
+          },
+          {
+            "tx_id": 2726572,
+            "source": "0049508_812A70E80",
+            "target": "0121_812D14AF0",
+            "timestamp": "2022-09-09 13:44:00",
+            "amount": 1453.79
+          },
+          {
+            "tx_id": 2729210,
+            "source": "0049508_812A70E80",
+            "target": "0121_812D14AF0",
+            "timestamp": "2022-09-09 13:50:00",
+            "amount": 5.79
+          },
+          {
+            "tx_id": 2740230,
+            "source": "0249176_812A70ED0",
+            "target": "0049508_812A70E80",
+            "timestamp": "2022-09-09 14:15:00",
+            "amount": 71496.43
+          }
+        ]
+      },
+      {
+        "rank": 13,
+        "tx_id": 2704584,
+        "timestamp": "2022-09-09 12:55:00",
+        "sender_id": "01601_80571FD40",
+        "receiver_id": "017222_80495F410",
+        "amount_paid": 5530.22,
+        "payment_format": "ACH",
+        "label": 1,
+        "score": 0.9984334,
+        "validation_threshold_seed42": 0.9951179027557373,
+        "prior_context": [
+          {
+            "tx_id": 2381965,
+            "source": "033803_80495F500",
+            "target": "017222_80495F410",
+            "timestamp": "2022-09-09 00:50:00",
+            "amount": 419.71
+          },
+          {
+            "tx_id": 2470248,
+            "source": "0314942_80570D410",
+            "target": "01601_80571FD40",
+            "timestamp": "2022-09-09 04:09:00",
+            "amount": 47.16
+          }
+        ]
+      },
+      {
+        "rank": 14,
+        "tx_id": 2988345,
+        "timestamp": "2022-09-09 23:35:00",
+        "sender_id": "001686_8022B8C20",
+        "receiver_id": "0012893_80715C9F0",
+        "amount_paid": 3344.75,
+        "payment_format": "ACH",
+        "label": 0,
+        "score": 0.998387,
+        "validation_threshold_seed42": 0.9951179027557373,
+        "prior_context": [
+          {
+            "tx_id": 2471609,
+            "source": "009371_8077F3B10",
+            "target": "0012893_80715C9F0",
+            "timestamp": "2022-09-09 04:12:00",
+            "amount": 233.11
+          },
+          {
+            "tx_id": 2476015,
+            "source": "009371_8077F3B10",
+            "target": "0012893_80715C9F0",
+            "timestamp": "2022-09-09 04:22:00",
+            "amount": 1238.18
+          },
+          {
+            "tx_id": 2894930,
+            "source": "035879_8022BB820",
+            "target": "001686_8022B8C20",
+            "timestamp": "2022-09-09 20:02:00",
+            "amount": 3280.5
+          }
+        ]
+      },
+      {
+        "rank": 15,
+        "tx_id": 3105266,
+        "timestamp": "2022-09-10 11:09:00",
+        "sender_id": "021749_80154AAF0",
+        "receiver_id": "001501_800C5D910",
+        "amount_paid": 9612.33,
+        "payment_format": "ACH",
+        "label": 1,
+        "score": 0.99837375,
+        "validation_threshold_seed42": 0.9951179027557373,
+        "prior_context": [
+          {
+            "tx_id": 2763463,
+            "source": "021749_80154AAF0",
+            "target": "001299_80142A910",
+            "timestamp": "2022-09-09 15:08:00",
+            "amount": 996.41
+          },
+          {
+            "tx_id": 2792291,
+            "source": "021749_80154AAF0",
+            "target": "021749_80154AAF0",
+            "timestamp": "2022-09-09 16:13:00",
+            "amount": 3018.38
+          },
+          {
+            "tx_id": 2792292,
+            "source": "021749_80154AAF0",
+            "target": "013264_80251B440",
+            "timestamp": "2022-09-09 16:13:00",
+            "amount": 3536.88
+          },
+          {
+            "tx_id": 2848472,
+            "source": "021749_80154AAF0",
+            "target": "015010_801EE5CA0",
+            "timestamp": "2022-09-09 18:18:00",
+            "amount": 15839.9
+          },
+          {
+            "tx_id": 3049867,
+            "source": "021749_80154AAF0",
+            "target": "021749_80154AAF0",
+            "timestamp": "2022-09-10 04:23:00",
+            "amount": 16938.34
+          },
+          {
+            "tx_id": 3049868,
+            "source": "021749_80154AAF0",
+            "target": "011974_80192CF70",
+            "timestamp": "2022-09-10 04:23:00",
+            "amount": 19848.07
+          }
+        ]
+      },
+      {
+        "rank": 16,
+        "tx_id": 2773534,
+        "timestamp": "2022-09-09 15:30:00",
+        "sender_id": "0249176_812A70ED0",
+        "receiver_id": "0049508_812A70E80",
+        "amount_paid": 17579.07,
+        "payment_format": "ACH",
+        "label": 1,
+        "score": 0.998346,
+        "validation_threshold_seed42": 0.9951179027557373,
+        "prior_context": [
+          {
+            "tx_id": 2186907,
+            "source": "0249176_812A70ED0",
+            "target": "0049508_812A70E80",
+            "timestamp": "2022-09-08 15:52:00",
+            "amount": 16583.43
+          },
+          {
+            "tx_id": 2278874,
+            "source": "0049508_812A70E80",
+            "target": "0121_812D14AF0",
+            "timestamp": "2022-09-08 20:34:00",
+            "amount": 1524.44
+          },
+          {
+            "tx_id": 2279192,
+            "source": "0049508_812A70E80",
+            "target": "0121_812D14AF0",
+            "timestamp": "2022-09-08 20:35:00",
+            "amount": 1453.79
+          },
+          {
+            "tx_id": 2283093,
+            "source": "0049508_812A70E80",
+            "target": "0121_812D14AF0",
+            "timestamp": "2022-09-08 20:47:00",
+            "amount": 5.79
+          },
+          {
+            "tx_id": 2286725,
+            "source": "0049508_812A70E80",
+            "target": "0121_812D14AF0",
+            "timestamp": "2022-09-08 20:58:00",
+            "amount": 2.08
+          },
+          {
+            "tx_id": 2585513,
+            "source": "0049508_812A70E80",
+            "target": "0249176_812A70ED0",
+            "timestamp": "2022-09-09 08:27:00",
+            "amount": 17758.14
+          },
+          {
+            "tx_id": 2656761,
+            "source": "0249176_812A70ED0",
+            "target": "0049508_812A70E80",
+            "timestamp": "2022-09-09 11:07:00",
+            "amount": 36946.4
+          },
+          {
+            "tx_id": 2720321,
+            "source": "0049508_812A70E80",
+            "target": "0121_812D14AF0",
+            "timestamp": "2022-09-09 13:30:00",
+            "amount": 2.08
+          },
+          {
+            "tx_id": 2724357,
+            "source": "0049508_812A70E80",
+            "target": "0121_812D14AF0",
+            "timestamp": "2022-09-09 13:39:00",
+            "amount": 1524.44
+          },
+          {
+            "tx_id": 2726572,
+            "source": "0049508_812A70E80",
+            "target": "0121_812D14AF0",
+            "timestamp": "2022-09-09 13:44:00",
+            "amount": 1453.79
+          },
+          {
+            "tx_id": 2729210,
+            "source": "0049508_812A70E80",
+            "target": "0121_812D14AF0",
+            "timestamp": "2022-09-09 13:50:00",
+            "amount": 5.79
+          },
+          {
+            "tx_id": 2740230,
+            "source": "0249176_812A70ED0",
+            "target": "0049508_812A70E80",
+            "timestamp": "2022-09-09 14:15:00",
+            "amount": 71496.43
+          }
+        ]
+      },
+      {
+        "rank": 17,
+        "tx_id": 2793458,
+        "timestamp": "2022-09-09 16:15:00",
+        "sender_id": "004_80618E9A0",
+        "receiver_id": "0116425_80618FF10",
+        "amount_paid": 654275.09,
+        "payment_format": "ACH",
+        "label": 0,
+        "score": 0.9982863,
+        "validation_threshold_seed42": 0.9951179027557373,
+        "prior_context": [
+          {
+            "tx_id": 2192019,
+            "source": "0016678_806113DD0",
+            "target": "0116425_80618FF10",
+            "timestamp": "2022-09-08 16:08:00",
+            "amount": 390086.99
+          },
+          {
+            "tx_id": 2198240,
+            "source": "0016678_806113DD0",
+            "target": "0116425_80618FF10",
+            "timestamp": "2022-09-08 16:27:00",
+            "amount": 74255.97
+          },
+          {
+            "tx_id": 2352298,
+            "source": "0316625_80618EC10",
+            "target": "004_80618E9A0",
+            "timestamp": "2022-09-09 00:07:00",
+            "amount": 37345.29
+          },
+          {
+            "tx_id": 2466505,
+            "source": "0316706_806190A20",
+            "target": "0116425_80618FF10",
+            "timestamp": "2022-09-09 04:00:00",
+            "amount": 10334.02
+          }
+        ]
+      },
+      {
+        "rank": 18,
+        "tx_id": 3025344,
+        "timestamp": "2022-09-10 01:23:00",
+        "sender_id": "003051_804282480",
+        "receiver_id": "0018049_80E4DA910",
+        "amount_paid": 9558.55,
+        "payment_format": "ACH",
+        "label": 1,
+        "score": 0.99828607,
+        "validation_threshold_seed42": 0.9951179027557373,
+        "prior_context": [
+          {
+            "tx_id": 2683308,
+            "source": "003051_804282480",
+            "target": "003051_804282480",
+            "timestamp": "2022-09-09 12:07:00",
+            "amount": 6445.79
+          },
+          {
+            "tx_id": 2683309,
+            "source": "003051_804282480",
+            "target": "027217_806453860",
+            "timestamp": "2022-09-09 12:07:00",
+            "amount": 5500.84
+          },
+          {
+            "tx_id": 2695588,
+            "source": "0332453_80E4DD6D0",
+            "target": "0018049_80E4DA910",
+            "timestamp": "2022-09-09 12:34:00",
+            "amount": 261.04
+          },
+          {
+            "tx_id": 2704583,
+            "source": "003051_804282480",
+            "target": "0029317_80D3A4530",
+            "timestamp": "2022-09-09 12:55:00",
+            "amount": 6645.85
+          }
+        ]
+      },
+      {
+        "rank": 19,
+        "tx_id": 2944221,
+        "timestamp": "2022-09-09 21:55:00",
+        "sender_id": "021918_8089DC420",
+        "receiver_id": "0137273_80ED24960",
+        "amount_paid": 12195.53,
+        "payment_format": "ACH",
+        "label": 1,
+        "score": 0.998207,
+        "validation_threshold_seed42": 0.9951179027557373,
+        "prior_context": [
+          {
+            "tx_id": 2359353,
+            "source": "013037_801339E50",
+            "target": "0137273_80ED24960",
+            "timestamp": "2022-09-09 00:15:00",
+            "amount": 4825.96
+          },
+          {
+            "tx_id": 2370598,
+            "source": "013037_801339E50",
+            "target": "0137273_80ED24960",
+            "timestamp": "2022-09-09 00:27:00",
+            "amount": 1086.43
+          },
+          {
+            "tx_id": 2588687,
+            "source": "021918_8089DC420",
+            "target": "021918_8089DC420",
+            "timestamp": "2022-09-09 08:35:00",
+            "amount": 14803.05
+          },
+          {
+            "tx_id": 2588688,
+            "source": "021918_8089DC420",
+            "target": "0115159_806729EF0",
+            "timestamp": "2022-09-09 08:35:00",
+            "amount": 17345.97
+          },
+          {
+            "tx_id": 2888060,
+            "source": "033978_8089DC650",
+            "target": "021918_8089DC420",
+            "timestamp": "2022-09-09 19:46:00",
+            "amount": 120.41
+          }
+        ]
+      },
+      {
+        "rank": 20,
+        "tx_id": 2668719,
+        "timestamp": "2022-09-09 11:34:00",
+        "sender_id": "011318_800949570",
+        "receiver_id": "0019890_80746FB20",
+        "amount_paid": 10519.74,
+        "payment_format": "ACH",
+        "label": 0,
+        "score": 0.99820054,
+        "validation_threshold_seed42": 0.9951179027557373,
+        "prior_context": [
+          {
+            "tx_id": 2212506,
+            "source": "011318_800949570",
+            "target": "011318_800949570",
+            "timestamp": "2022-09-08 17:12:00",
+            "amount": 8821.25
+          },
+          {
+            "tx_id": 2212507,
+            "source": "011318_800949570",
+            "target": "00410_80098DC70",
+            "timestamp": "2022-09-08 17:12:00",
+            "amount": 7528.06
+          },
+          {
+            "tx_id": 2495100,
+            "source": "029685_80407AC60",
+            "target": "0019890_80746FB20",
+            "timestamp": "2022-09-09 05:05:00",
+            "amount": 54.73
+          },
+          {
+            "tx_id": 2496847,
+            "source": "029685_80407AC60",
+            "target": "0019890_80746FB20",
+            "timestamp": "2022-09-09 05:09:00",
+            "amount": 152.95
+          }
+        ]
+      },
+      {
+        "rank": 21,
+        "tx_id": 2708090,
+        "timestamp": "2022-09-09 13:03:00",
+        "sender_id": "0148350_811FFF630",
+        "receiver_id": "0050528_812D0C600",
+        "amount_paid": 63212.42,
+        "payment_format": "ACH",
+        "label": 1,
+        "score": 0.998195,
+        "validation_threshold_seed42": 0.9951179027557373,
+        "prior_context": [
+          {
+            "tx_id": 2261388,
+            "source": "0148350_811FFF630",
+            "target": "0148350_812D0C3C0",
+            "timestamp": "2022-09-08 19:41:00",
+            "amount": 17973.58
+          },
+          {
+            "tx_id": 2414102,
+            "source": "0148350_811FFF630",
+            "target": "0148350_812D0C3C0",
+            "timestamp": "2022-09-09 02:01:00",
+            "amount": 19776.22
+          }
+        ]
+      },
+      {
+        "rank": 22,
+        "tx_id": 3032401,
+        "timestamp": "2022-09-10 02:15:00",
+        "sender_id": "021611_808D6F2D0",
+        "receiver_id": "007548_80FBB04F0",
+        "amount_paid": 9302.75,
+        "payment_format": "ACH",
+        "label": 1,
+        "score": 0.99818003,
+        "validation_threshold_seed42": 0.9951179027557373,
+        "prior_context": [
+          {
+            "tx_id": 2529294,
+            "source": "032097_808D6F460",
+            "target": "021611_808D6F2D0",
+            "timestamp": "2022-09-09 06:21:00",
+            "amount": 72.42
+          },
+          {
+            "tx_id": 2685578,
+            "source": "021611_808D6F2D0",
+            "target": "021611_808D6F2D0",
+            "timestamp": "2022-09-09 12:12:00",
+            "amount": 18385.32
+          },
+          {
+            "tx_id": 2685579,
+            "source": "021611_808D6F2D0",
+            "target": "001299_80B5B1FA0",
+            "timestamp": "2022-09-09 12:12:00",
+            "amount": 15690.03
+          },
+          {
+            "tx_id": 2792293,
+            "source": "021611_808D6F2D0",
+            "target": "021611_808D6F2D0",
+            "timestamp": "2022-09-09 16:13:00",
+            "amount": 15961.29
+          },
+          {
+            "tx_id": 2792294,
+            "source": "021611_808D6F2D0",
+            "target": "0010656_803ECD370",
+            "timestamp": "2022-09-09 16:13:00",
+            "amount": 1682320.07
+          }
+        ]
+      },
+      {
+        "rank": 23,
+        "tx_id": 2621311,
+        "timestamp": "2022-09-09 09:47:00",
+        "sender_id": "023691_8021353D0",
+        "receiver_id": "015231_80266F880",
+        "amount_paid": 14368.04,
+        "payment_format": "ACH",
+        "label": 1,
+        "score": 0.9981786,
+        "validation_threshold_seed42": 0.9951179027557373,
+        "prior_context": [
+          {
+            "tx_id": 2079564,
+            "source": "02915_800662B10",
+            "target": "015231_80266F880",
+            "timestamp": "2022-09-08 10:24:00",
+            "amount": 311.47
+          },
+          {
+            "tx_id": 2079565,
+            "source": "02915_800662B10",
+            "target": "015231_80266F880",
+            "timestamp": "2022-09-08 10:24:00",
+            "amount": 787.89
+          },
+          {
+            "tx_id": 2090843,
+            "source": "023691_8021353D0",
+            "target": "015231_80266F880",
+            "timestamp": "2022-09-08 10:59:00",
+            "amount": 15031.48
+          },
+          {
+            "tx_id": 2193548,
+            "source": "070_1004286A8",
+            "target": "015231_80266F880",
+            "timestamp": "2022-09-08 16:13:00",
+            "amount": 30684.4
+          },
+          {
+            "tx_id": 2510981,
+            "source": "02915_800662B10",
+            "target": "015231_80266F880",
+            "timestamp": "2022-09-09 05:40:00",
+            "amount": 311.47
+          },
+          {
+            "tx_id": 2514550,
+            "source": "02915_800662B10",
+            "target": "015231_80266F880",
+            "timestamp": "2022-09-09 05:48:00",
+            "amount": 787.89
+          }
+        ]
+      },
+      {
+        "rank": 24,
+        "tx_id": 3166248,
+        "timestamp": "2022-09-10 18:49:00",
+        "sender_id": "001_8000F65C0",
+        "receiver_id": "023_800142410",
+        "amount_paid": 13327.14,
+        "payment_format": "ACH",
+        "label": 1,
+        "score": 0.9981641,
+        "validation_threshold_seed42": 0.9951179027557373,
+        "prior_context": []
+      }
+    ]
   }
 }

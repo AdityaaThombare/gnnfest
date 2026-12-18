@@ -70,11 +70,21 @@ models:
       subsample: 0.9
       colsample_bytree: 0.9
   multi_gnn:
-    enabled: true
+    enabled: false
     repo_url: https://github.com/IBM/Multi-GNN.git
     repo_dir: .multi_gnn_repo
     venv_dir: .venv_multignn
     timeout_seconds: 180
+  temporal_gnn:
+    enabled: true
+    hidden_dim: 32
+    epochs: 8
+    learning_rate: 0.001
+    use_past_account_history: true
+    negative_ratio: 20
+    bptt_hours: 6
+    patience: 3
+    threads: 8
 evaluation:
   top_k_fractions:
   - 0.001

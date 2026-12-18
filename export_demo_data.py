@@ -13,6 +13,36 @@ from src.models import train_and_tune_xgboost
 from src.rules import run_rule_engine_and_structural_stats
 
 
+def temporal_gnn_metric_record(path: Path) -> dict | None:
+    """Return dashboard-compatible three-seed metrics when M3 has been run."""
+    if not path.exists():
+        return None
+    summary = json.loads(path.read_text(encoding="utf-8"))
+    test = summary.get("seed_mean_std", {}).get("test", {})
+    if "pr_auc" not in test:
+        return None
+
+    def mean(name: str) -> float:
+        return float(test[name]["mean"])
+
+    def std(name: str) -> float:
+        return float(test[name]["std"])
+
+    return {
+        "model": "M3 (Temporal GNN)",
+        "n_seeds": len(summary.get("seeds", [])),
+        "pr_auc_mean": mean("pr_auc"), "pr_auc_std": std("pr_auc"),
+        "roc_auc_mean": mean("roc_auc"), "roc_auc_std": std("roc_auc"),
+        "minority_f1_mean": mean("f1"), "minority_f1_std": std("f1"),
+        "precision_mean": mean("precision"), "precision_std": std("precision"),
+        "recall_mean": mean("recall"), "recall_std": std("recall"),
+        "recall_at_0_1pct_mean": mean("recall_at_0_1pct"),
+        "recall_at_0_1pct_std": std("recall_at_0_1pct"),
+        "recall_at_1_0pct_mean": mean("recall_at_1_0pct"),
+        "recall_at_1_0pct_std": std("recall_at_1_0pct"),
+    }
+
+
 def main() -> None:
     cfg = yaml.safe_load(Path("config.yaml").read_text(encoding="utf-8"))
     out = Path(cfg.get("output_dir", "results"))
@@ -159,6 +189,11 @@ def main() -> None:
     chains = pick_diverse(exported.get("chains", []), limit=8)
 
     metrics_df = pd.read_csv(out / "metrics.csv")
+    model_metrics = metrics_df.to_dict(orient="records")
+    temporal_metric = temporal_gnn_metric_record(out / "temporal_gnn_metrics.json")
+    if temporal_metric is not None:
+        model_metrics = [row for row in model_metrics if row.get("model") != temporal_metric["model"]]
+        model_metrics.append(temporal_metric)
     rules_test_df = pd.read_csv(out / "rules_metrics_test.csv")
 
     ablation_inc = (
@@ -204,7 +239,7 @@ def main() -> None:
             "m2_threshold": round(float(threshold), 6),
             "m2_val_pr_auc": round(float(params["val_pr_auc"]), 6),
         },
-        "model_metrics": metrics_df.to_dict(orient="records"),
+        "model_metrics": model_metrics,
         "rule_metrics_test": rules_test_df.to_dict(orient="records"),
         "ablation_incremental": ablation_inc,
         "ablation_loo": ablation_loo,

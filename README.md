@@ -28,7 +28,7 @@ The transaction feature groups are:
 - **G5:** rolling Louvain community size, density, and membership indicators from snapshots built using earlier edges. Community IDs themselves are not model features.
 - **G6:** label-free risk propagation seeded by earlier rule hits. Transaction labels are not used as propagation seeds.
 
-The models are **M0 = G1**, **M1 = G1–G5**, and **M2 = G1–G6**, all using XGBoost. `src.run_pipeline` also evaluates leave-one-group-out M2 ablations. Its configured combiner is XGBoost; an unavailable GNN falls back to XGBoost. M3 is **not currently implemented as a usable model**: the configured Multi-GNN probe can clone a repository, create `.venv_multignn`, and install that repository's own requirements when present, but `src.models.attempt_multi_gnn_m3` returns unavailable because its dataset-specific adapter is missing. Torch and torch-geometric are not imported by `src/` and are not needed by the main pipeline. Skip the probe with `--skip-m3` for ordinary runs. This project therefore does not currently use the Multi-GNN implementation or depend on its paper/repository.
+The models are **M0 = G1**, **M1 = G1–G5**, and **M2 = G1–G6**, all using XGBoost. `src.run_pipeline` also evaluates leave-one-group-out M2 ablations. **M3 is a temporal transaction GNN:** accounts are nodes and transfers are directed, timestamped edges; it updates account memories from earlier edge messages and scores each hourly block before its transfers update memory. The baseline uses past-only G2 history; the selected experiment also supplies past-only G3/G4 rule and cycle inputs and G5 community inputs. Training labels affect the supervised loss only; labels never enter graph messages. M3 is an independent comparator and is not blended into M2. `src.run_pipeline`'s old IBM Multi-GNN repository probe is disabled by default and is not this model.
 
 ## Setup (Windows PowerShell)
 
@@ -95,6 +95,37 @@ Run the synthetic-data unit, leakage, and reproducibility tests:
 .\.venv\Scripts\python.exe -m pytest -v
 ```
 
+## Optional temporal GNN (M3)
+
+The main project pins Python 3.14 dependencies; the optional PyTorch runner is tested in Python 3.11. Create a separate environment so the XGBoost pipeline environment stays unchanged:
+
+```powershell
+py -3.11 -m venv .venv-gnn
+.\.venv-gnn\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv-gnn\Scripts\python.exe -m pip install -r requirements-gnn.txt
+# For an NVIDIA GPU on Windows, install a CUDA-enabled PyTorch wheel (example: CUDA 13.0):
+.\.venv-gnn\Scripts\python.exe -m pip install --force-reinstall --no-deps torch==2.14.1 --index-url https://download.pytorch.org/whl/cu130
+.\.venv-gnn\Scripts\python.exe train_temporal_gnn.py --config config.yaml --mode sample --all-seeds --device auto
+```
+
+`--device auto` selects CUDA when the installed PyTorch build and GPU support it, otherwise CPU. Use `--device cpu` or `--device cuda` to select explicitly.
+
+The runner uses the same configured chronological split as M0–M2 and adds the strictly past-only G2 account-history features to each transaction edge. It writes validation/test metrics, probabilities keyed by transaction ID, and a compact checkpoint under `results/temporal_gnn_seed_<seed>/`; the root `results/temporal_gnn_predictions.csv` contains the first configured seed's scores. The root metrics JSON reports per-seed results and mean ± standard deviation. Events are grouped into hourly blocks and all same-block transactions are scored before any block messages are admitted to account memory. This is conservative relative to the minute-level source timestamps and prevents within-block leakage. Validation transactions enter memory only after their block is scored; the same policy applies to test.
+
+The original three-seed G2-only Sep 3–10 run produced **test PR-AUC 0.1344 ± 0.0294**. A validation-only feature comparison selected the G2+G3+G4+G5 input set: mean validation PR-AUC was **0.2582 ± 0.0349**, versus **0.2082 ± 0.0245** for the G2 baseline. The selected model was then evaluated on the held-out test split once across three seeds, producing **test PR-AUC 0.2255 ± 0.0360**, ROC-AUC **0.9680 ± 0.0041**, and Recall@Top 1% **55.61% ± 3.22%**. This improves the G2-only GNN but remains below M1 (0.2593) and M2 (0.2596). Values after ± are seed-to-seed standard deviations, not confidence intervals; HI-Small is synthetic. The selected metrics and seed 42 graph cases are integrated into the dashboard data. The standard trainer still runs the G2-only baseline. The extended workflow is `scripts/temporal_gnn_feature_experiment.py`; optional feature caches and trial logs are kept under ignored `work/gnn_trials/`.
+
+To compare feature groups using validation only, then evaluate the selected G2+G3+G4+G5 set and cache its features for repeat runs:
+
+```powershell
+.\.venv-gnn\Scripts\python.exe scripts\temporal_gnn_feature_experiment.py --feature-set all --device auto
+.\.venv-gnn\Scripts\python.exe scripts\temporal_gnn_feature_experiment.py --feature-set g2_g34_g5 --device auto --cache-features
+.\.venv-gnn\Scripts\python.exe scripts\temporal_gnn_feature_experiment.py --reuse-feature-cache work\gnn_trials\selected_g2_g5_features.npz --device auto --evaluate-test
+```
+
+```powershell
+.\.venv-gnn\Scripts\python.exe .\integrate_temporal_gnn_demo.py
+```
+
 `Makefile` provides `make sample`, `make full`, and `make test` for environments with GNU Make. The commands above call the project’s `.venv` directly and are the Windows PowerShell equivalents.
 
 ## Configuration
@@ -108,7 +139,7 @@ Run the synthetic-data unit, leakage, and reproducibility tests:
 - `rules` holds the cycle, rapid pass-through, hub, and chain parameters.
 - `features.windows_hours` selects G2 rolling windows; `include_g5_communities` controls whether G5 is included after its leakage check.
 - `propagation` controls G6 decay, hop limit, and history window.
-- `models.xgboost` specifies the estimator count, early stopping, and validation-tuned parameter grid. `models.multi_gnn` configures the currently nonfunctional M3 probe.
+- `models.xgboost` specifies the estimator count, early stopping, and validation-tuned parameter grid. `models.temporal_gnn` configures M3 training; `models.multi_gnn` is a separate legacy repository probe and is disabled by default.
 - `evaluation.top_k_fractions` controls recall-at-top-k reporting; `output_dir` is `results/`.
 
 The cached training helper keeps all training positives and samples up to 20 negatives per positive, with a deterministic selection for each configured seed and inverse-retention sample weights. Validation and test remain untouched. The ordinary `src.run_pipeline` path does **not** perform this negative downsampling. No downsampling setting currently exists in `config.yaml`.
@@ -170,7 +201,7 @@ Then visit `http://localhost:8765/dashboard/index.html`.
 - **Synthetic data:** HI-Small is synthetic agent-based simulation data, so performance on it does not establish performance on real bank transactions.
 - **Early full-window rule evaluation:** Rules were first evaluated on the whole window (including test) before validation-only tuning; final reported rule metrics (`results/rules_metrics_test.csv`) are from the locked validation-tuned parameters.
 - **G6 shows no significant gain:** Adding rule-seeded risk propagation (`M1` → `M2`) produced `+0.000316` PR-AUC (`0.259294` → `0.259610`), well within the 3-seed standard deviation (`0.019534`).
-- **No GNN:** No Graph Neural Network is used (`src.models.attempt_multi_gnn_m3` is an unimplemented stub; `torch` is not used by the main pipeline).
+- **Temporal GNN is not the strongest model in this benchmark:** the selected M3 three-seed test PR-AUC is `0.2255 ± 0.0360`, below M1/M2 (`~0.259`). It demonstrates a past-only transaction-graph model; it does not establish that this GNN improves the existing XGBoost pipeline.
 - **Minute-level timestamps:** Timestamps have minute-level granularity; same-minute transactions cannot establish a strict earlier-than (`ts < t`) relationship.
 - **Weekend days:** The Sep 3–10 window includes weekend dates (Sep 3, Sep 4, Sep 10). Day of week is excluded from the main G1 feature set and tested only as a separate validation sensitivity check.
 - **Partial pattern coverage (~62%):** On full HI-Small, `HI-Small_Patterns.txt` covers `3,209 / 5,177` (`61.99%`) of `Is Laundering = 1` transactions, and pattern attempts can be truncated by the Sep 3–10 window boundary.

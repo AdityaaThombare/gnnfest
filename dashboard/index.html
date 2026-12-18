@@ -247,11 +247,23 @@
     button.btn-danger { color:#ff9da1; background:#341a1b; border-color:#633336; }
     .notice-box { background:#12241b; border-color:#315a40; color:#bdebd0; }
     svg.net-svg { background:#0c1214; border-color:#2a393b; }
+    svg.gnn-svg { width:100%; min-height:340px; background:#0c1214; border:1px solid #2a393b; border-radius:10px; }
+    .gnn-graph-toolbar { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin:0 0 9px; color:var(--muted); }
+    .gnn-graph-legend { display:flex; gap:14px; flex-wrap:wrap; margin:9px 0; color:var(--muted); font-size:10px; }
+    .gnn-graph-legend span { display:inline-flex; gap:6px; align-items:center; }
+    .legend-dot { width:9px; height:9px; border-radius:50%; display:inline-block; }
+    .legend-sender { background:#ffbd69; } .legend-receiver { background:#63b3ed; } .legend-context { background:#244b3e; border:1px solid #55c7a0; }
+    .legend-line { width:18px; height:0; border-top:2px solid; display:inline-block; }
+    .legend-prior { border-color:#55c7a0; } .legend-current { border-color:#ffbd69; border-top-width:3px; }
+    #gnn-svg [data-gnn-node] { cursor:grab; } #gnn-svg [data-gnn-node]:active { cursor:grabbing; }
+    .gnn-case-layout { display:grid; grid-template-columns:minmax(280px,.9fr) minmax(400px,1.4fr); gap:14px; }
+    .gnn-score { color:#ffd28b; font-size:26px; font-weight:700; }
     .pill-pos { color:#ffb0b4; background:#381e20; border-color:#67383b; }
     .pill-neg { color:#a5b2ac; background:#20282a; border-color:#394346; }
     .pill-rule { color:#f5d489; background:#302719; border-color:#5b492d; }
     .pill-new { color:#a4ebc4; background:#173025; border-color:#315c43; }
     @media (max-width: 900px) { .kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } .hero { align-items:flex-start; flex-direction:column; } .hero-aside { border-left:0; border-top:1px solid #33413f; padding:12px 0 0; } }
+    @media (max-width: 900px) { .gnn-case-layout { grid-template-columns:1fr; } }
     @media (max-width: 620px) {
       html,body { width:100%; max-width:100%; overflow-x:hidden; }
       header,.disclaimer-bar,.container { width:100%; max-width:100%; }
@@ -285,7 +297,7 @@
       </div>
     </div>
     <div>
-      <span class="badge">Past-Only Graph Features (G1–G6) + XGBoost + SHAP</span>
+      <span class="badge">Temporal Account GNN + Past-Only Features + XGBoost</span>
     </div>
   </header>
 
@@ -310,6 +322,7 @@
       <button class="tab-btn" data-tab="network">03 · Network cases</button>
       <button class="tab-btn" data-tab="communities">04 · Communities</button>
       <button class="tab-btn" data-tab="sandbox">05 · Sandbox</button>
+      <button class="tab-btn" data-tab="gnn">06 · Temporal GNN</button>
     </div>
 
     <!-- Tab 1: Benchmark -->
@@ -327,6 +340,7 @@
             <li><strong style="color: var(--text);">G6 propagation (M2) shows no significant PR-AUC gain</strong> over M1 (+0.0003, within 3-seed SD).</li>
             <li><strong style="color: var(--text);">Top-1% triage catches ~59.4% of positive labels</strong> in the synthetic test split using M2, reducing the review set substantially.</li>
             <li><strong style="color: var(--text);">Past-only feature design (<code>ts &lt; t</code>):</strong> Timestamp-grouped rules, account history, propagation, and rolling community snapshots use earlier events; synthetic prefix tests check feature stability.</li>
+            <li id="gnn-takeaway" style="display:none;"><strong style="color: var(--text);">Temporal GNN M3:</strong> <span id="gnn-takeaway-text"></span></li>
           </ul>
         </div>
       </div>
@@ -383,12 +397,15 @@
         <div class="controls" aria-label="Transaction replay controls">
           <button class="btn btn-primary" id="replay-play">▶ Play flow</button>
           <button class="btn" id="replay-reset">↺ Reset</button>
+          <button class="btn" id="graph-layout-reset">Reset graph layout</button>
           <label for="replay-step">Replay step</label>
           <input id="replay-step" type="range" min="0" max="0" value="0" style="flex:1;min-width:180px" />
           <span id="replay-caption" class="mono" aria-live="polite">Select a path to replay.</span>
         </div>
         <div id="net-meta" class="mono" style="margin-bottom: 10px; color: var(--muted);"></div>
         <svg id="net-svg" class="net-svg" viewBox="0 0 900 360"></svg>
+        <div id="net-node-detail" class="case-fact" style="margin-top:10px;" aria-live="polite">Select an account node to inspect its role in this route.</div>
+        <p class="table-note">This view shows the selected exported cycle or chain, not the account’s complete transaction neighborhood.</p>
         <div id="net-hops" style="margin-top: 14px; overflow-x:auto;"></div>
       </div>
     </div>
@@ -450,9 +467,49 @@
         </div>
       </div>
     </div>
+
+    <!-- Tab 6: Temporal account-memory GNN -->
+    <div id="tab-gnn" class="tab-panel">
+      <div class="notice-box" style="margin-bottom:14px;">
+        <strong>Temporal graph model:</strong> Each account is a node; each transfer is a directed edge. The selected transaction is scored from its attributes and account states built from earlier hourly blocks. Every edge in an hour is scored before that hour updates graph memory.
+        <div style="margin-top:5px;">This is a separate M3 experiment, not the XGBoost score used by Alert Triage. Labels and metrics are from synthetic benchmark data. The prior transfers below are a small context excerpt, not the full learned memory.</div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h2>Temporal GNN · Held-Out Comparison</h2>
+          <div id="gnn-metrics"></div>
+        </div>
+        <div class="card">
+          <h2>Ranked Test Transfer</h2>
+          <div id="gnn-case-detail" class="mono"></div>
+        </div>
+      </div>
+      <div class="gnn-case-layout">
+        <div class="card">
+          <h2>Highest-Scoring M3 Test Alerts</h2>
+          <div style="overflow:auto;max-height:420px;"><table id="gnn-cases-table"></table></div>
+        </div>
+        <div class="card">
+          <h2>Account Neighborhood · Prior-Transfer Excerpt</h2>
+          <div class="gnn-graph-toolbar">
+            <div id="gnn-graph-count" class="mono">Transaction graph</div>
+            <div class="controls" style="margin:0;gap:6px;">
+              <button class="btn" id="gnn-label-toggle" aria-pressed="true">Hide labels</button>
+              <button class="btn" id="gnn-zoom-out" aria-label="Zoom out">−</button>
+              <button class="btn" id="gnn-zoom-in" aria-label="Zoom in">+</button>
+              <button class="btn" id="gnn-view-reset">Reset view</button>
+            </div>
+          </div>
+          <svg id="gnn-svg" class="gnn-svg" viewBox="0 0 900 360" role="img" aria-label="Selected high-scoring transfer with prior account-graph context"></svg>
+          <div class="gnn-graph-legend"><span><i class="legend-dot legend-sender"></i>Sender</span><span><i class="legend-dot legend-receiver"></i>Receiver</span><span><i class="legend-dot legend-context"></i>Earlier account</span><span><i class="legend-line legend-prior"></i>Prior transfer</span><span><i class="legend-line legend-current"></i>Scored transfer</span></div>
+          <div id="gnn-node-detail" class="case-fact" style="margin-top:9px;" aria-live="polite">Select an account node to inspect its visible transfer context.</div>
+          <div id="gnn-context-caption" class="table-note"></div>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <script src="../results/demo_data.js?v=ft04-redesign-20261218"></script>
+  <script src="../results/demo_data.js?v=ft04-temporal-gnn-20261218"></script>
   <script src="sandbox_engine.js"></script>
   <script>
     const D = window.DEMO_DATA;
@@ -468,8 +525,15 @@
     const m0 = D.model_metrics.find(m => m.model === "M0");
     const m1 = D.model_metrics.find(m => m.model === "M1");
     const m2 = D.model_metrics.find(m => m.model === "M2");
+    const m3 = D.model_metrics.find(m => m.model === "M3 (Temporal GNN)");
     const anyRule = D.rule_metrics_test.find(r => r.rule === "ANY_RULE");
     document.getElementById("rule-alert-count").textContent = Number(anyRule.alerts).toLocaleString();
+    if (m3 && D.temporal_gnn) {
+      const spread = Number(m3.pr_auc_std || 0);
+      document.getElementById("gnn-takeaway").style.display = "list-item";
+      document.getElementById("gnn-takeaway-text").textContent =
+        `M3 test PR-AUC ${m3.pr_auc_mean.toFixed(3)} ± ${spread.toFixed(3)} across ${m3.n_seeds} seeds; this temporal GNN has signal but remains below M1 (${m1.pr_auc_mean.toFixed(3)}).`;
+    }
 
     const kpis = [
       { label: "M2 Test PR-AUC", val: m2.pr_auc_mean.toFixed(4), hint: `${(m2.pr_auc_mean / m0.pr_auc_mean).toFixed(1)}x vs M0 baseline` },
@@ -500,9 +564,11 @@
       { name: "M0 (Basic G1) PR-AUC", val: m0.pr_auc_mean, max: 0.35, color: "#64748b" },
       { name: "M1 (+Graph G1-G5) PR-AUC", val: m1.pr_auc_mean, max: 0.35, color: "#7ee0b5" },
       { name: "M2 (+Prop G1-G6) PR-AUC", val: m2.pr_auc_mean, max: 0.35, color: "#a5c6ff" },
+      ...(m3 ? [{ name: "M3 Temporal Account GNN PR-AUC", val: m3.pr_auc_mean, max: 0.35, color: "#f2b56b" }] : []),
       { name: "M0 Recall@1%", val: m0.recall_at_1_0pct_mean, max: 1.0, color: "#64748b" },
       { name: "M1 Recall@1%", val: m1.recall_at_1_0pct_mean, max: 1.0, color: "#7ee0b5" },
       { name: "M2 Recall@1%", val: m2.recall_at_1_0pct_mean, max: 1.0, color: "#a5c6ff" },
+      ...(m3 ? [{ name: "M3 Recall@1%", val: m3.recall_at_1_0pct_mean, max: 1.0, color: "#f2b56b" }] : []),
     ];
     document.getElementById("benchmark-bars").innerHTML = barItems.map(b => `
       <div class="bar-row">
@@ -528,6 +594,153 @@
         </tr>
       `)
     ].join("");
+
+    // Tab 6: Temporal account-memory GNN cases and multi-seed metrics.
+    const gnnCases = D.temporal_gnn?.cases || [];
+    const gnnTable = document.getElementById("gnn-cases-table");
+    if (!D.temporal_gnn || !m3 || !gnnCases.length) {
+      document.getElementById("gnn-metrics").innerHTML = '<div class="empty">Run <code>train_temporal_gnn.py</code> and <code>integrate_temporal_gnn_demo.py</code> to load the model comparison.</div>';
+      gnnTable.innerHTML = '<tr><td>No temporal GNN cases loaded.</td></tr>';
+    } else {
+      const gnnReport = D.temporal_gnn;
+      document.getElementById("gnn-metrics").innerHTML = `
+        <div class="case-facts">
+          <div class="case-fact"><span>Mean test PR-AUC</span><strong>${m3.pr_auc_mean.toFixed(4)} ± ${m3.pr_auc_std.toFixed(4)}</strong></div>
+          <div class="case-fact"><span>Mean test ROC-AUC</span><strong>${m3.roc_auc_mean.toFixed(4)} ± ${m3.roc_auc_std.toFixed(4)}</strong></div>
+          <div class="case-fact"><span>Seeds</span><strong>${m3.n_seeds}</strong></div>
+          <div class="case-fact"><span>M1 test PR-AUC</span><strong>${m1.pr_auc_mean.toFixed(4)} ± ${m1.pr_auc_std.toFixed(4)}</strong></div>
+          <div class="case-fact"><span>M3 Recall@Top 1%</span><strong>${(m3.recall_at_1_0pct_mean * 100).toFixed(1)}%</strong></div>
+          <div class="case-fact"><span>Accounts / transfers</span><strong>${Number(gnnReport.account_nodes).toLocaleString()} / ${Number(gnnReport.transaction_edges).toLocaleString()}</strong></div>
+        </div>
+        <p class="table-note">Scores in the case view use seed ${gnnReport.selected_prediction_seed}; summary metrics show the mean ± standard deviation across seeds. Threshold ${Number(gnnReport.selected_prediction_threshold).toFixed(4)} was selected on validation for that displayed seed.</p>
+      `;
+      gnnTable.innerHTML = [
+        '<tr><th>Rank</th><th>Timestamp</th><th>Transfer</th><th>Amount</th><th>M3 score</th><th>Label</th></tr>',
+        ...gnnCases.map((c, i) => `<tr class="clickable ${i === 0 ? 'selected' : ''}" data-gnn-index="${i}">
+          <td>${c.rank}</td><td>${escapeHtml(c.timestamp)}</td><td class="mono">${escapeHtml(c.sender_id)} → ${escapeHtml(c.receiver_id)}</td>
+          <td>${Number(c.amount_paid).toLocaleString(undefined, {maximumFractionDigits:2})}</td><td class="mono">${Number(c.score).toFixed(4)}</td>
+          <td>${c.label === 1 ? '<span class="pill pill-pos">Synthetic positive</span>' : '<span class="pill pill-neg">No positive label</span>'}</td></tr>`)
+      ].join("");
+      let gnnCurrentIndex = 0;
+      let gnnShowLabels = true;
+      let gnnZoom = 1;
+      let gnnPan = {x:0,y:0};
+      let gnnDrag = null;
+      let gnnPanStart = null;
+      let gnnSelectedAccount = null;
+      const gnnPositions = new Map();
+      const gnnSvg = document.getElementById("gnn-svg");
+
+      function gnnPoint(event) {
+        const point = gnnSvg.createSVGPoint();
+        point.x = event.clientX; point.y = event.clientY;
+        const p = point.matrixTransform(gnnSvg.getScreenCTM().inverse());
+        return {x:(p.x - 450 - gnnPan.x) / gnnZoom + 450, y:(p.y - 180 - gnnPan.y) / gnnZoom + 180};
+      }
+
+      function renderGnnCase(index) {
+        const item = gnnCases[index];
+        if (!item) return;
+        gnnCurrentIndex = index;
+        const context = item.prior_context || [];
+        const edges = [...context.map(e => ({...e, current:false})), {
+          source:item.sender_id, target:item.receiver_id, amount:item.amount_paid,
+          timestamp:item.timestamp, current:true
+        }];
+        const nodes = [...new Set(edges.flatMap(e => [String(e.source), String(e.target)]))];
+        const sender = String(item.sender_id), receiver = String(item.receiver_id);
+        const pos = {[sender]:{x:316,y:180},[receiver]:{x:584,y:180}};
+        const neighbors = nodes.filter(id => id !== sender && id !== receiver);
+        const radius = Math.min(142, 76 + neighbors.length * 9);
+        neighbors.forEach((id, i) => {
+          const angle = 2 * Math.PI * i / Math.max(1, neighbors.length) - Math.PI / 2;
+          pos[id] = {x:450 + radius * Math.cos(angle), y:180 + radius * Math.sin(angle)};
+        });
+        nodes.forEach(id => { const saved=gnnPositions.get(`${item.tx_id}:${id}`); if(saved) pos[id]={...saved}; });
+        const transform = `translate(${gnnPan.x} ${gnnPan.y}) translate(450 180) scale(${gnnZoom}) translate(-450 -180)`;
+        const parts = [`<defs><marker id="gnn-arrow" markerWidth="10" markerHeight="10" refX="28" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#d2ddd7"/></marker></defs><g transform="${transform}">`];
+        edges.forEach((edge, i) => {
+          const u = pos[String(edge.source)], v = pos[String(edge.target)];
+          if (!u || !v) return;
+          const color = edge.current ? "#ffbd69" : "#55c7a0";
+          const width = edge.current ? 4 : 2;
+          const dx = v.x - u.x, dy = v.y - u.y, len = Math.hypot(dx,dy) || 1;
+          const nx = -dy / len, ny = dx / len;
+          const bend = edges.some((other,j) => j !== i && String(other.source) === String(edge.target) && String(other.target) === String(edge.source));
+          const midX = (u.x + v.x) / 2 + (bend ? nx * (edge.current ? 26 : -18) : 0);
+          const midY = (u.y + v.y) / 2 + (bend ? ny * (edge.current ? 26 : -18) : 0);
+          const path = `M${u.x},${u.y} Q${midX},${midY} ${v.x},${v.y}`;
+          parts.push(`<path d="${path}" fill="none" stroke="${edge.current ? '#ffbd69' : '#55c7a0'}" stroke-width="${edge.current ? 10 : 7}" stroke-opacity=".09"/>`);
+          parts.push(`<path d="${path}" fill="none" stroke="${color}" stroke-width="${width}" stroke-dasharray="${edge.current ? 'none' : '5 4'}" opacity="${edge.current ? 1 : .8}" marker-end="url(#gnn-arrow)"/>`);
+          if (gnnShowLabels) parts.push(`<text x="${midX}" y="${midY-7}" fill="${color}" font-size="10" font-family="monospace" text-anchor="middle" paint-order="stroke" stroke="#0c1214" stroke-width="4">${edge.current ? 'SCORED · ' : 'PAST · '}$${Number(edge.amount || 0).toLocaleString(undefined,{maximumFractionDigits:0})}</text>`);
+        });
+        nodes.forEach(id => {
+          const p = pos[id];
+          const isSender = id === sender, isReceiver = id === receiver, involved = isSender || isReceiver;
+          const color = isSender ? "#ffbd69" : isReceiver ? "#63b3ed" : "#244b3e";
+          const degree = edges.filter(e => String(e.source) === id || String(e.target) === id).length;
+          const r = 24 + Math.min(8, Math.log2(degree + 1) * 3);
+          const selected = id === gnnSelectedAccount;
+          parts.push(`<g data-gnn-node="${escapeHtml(id)}" tabindex="0" role="button" aria-label="Inspect account ${escapeHtml(id)}"><circle cx="${p.x}" cy="${p.y}" r="${r+ (selected?5:0)}" fill="${selected?'#263e36':(involved?'#202725':'#172521')}" stroke="${selected?'#f4f7f5':color}" stroke-width="${selected?3.5:(involved?2.8:1.8)}"/><circle cx="${p.x}" cy="${p.y}" r="${r-6}" fill="none" stroke="${color}" stroke-opacity=".25"/><text x="${p.x}" y="${p.y+2}" fill="#fff" font-size="9" font-family="monospace" text-anchor="middle">${escapeHtml(id.slice(0,10))}</text><text x="${p.x}" y="${p.y+r+13}" fill="${color}" font-size="8" font-family="monospace" font-weight="700" text-anchor="middle">${isSender?'SENDER':isReceiver?'RECEIVER':'PRIOR'}</text></g>`);
+        });
+        parts.push('</g>');
+        gnnSvg.innerHTML = parts.join("");
+        document.getElementById("gnn-graph-count").textContent = `${nodes.length} accounts · ${edges.length} transfers shown · ${context.length} prior`;
+        const nodeDetail = document.getElementById("gnn-node-detail");
+        if (gnnSelectedAccount && nodes.includes(gnnSelectedAccount)) {
+          const flows = edges.filter(e => String(e.source) === gnnSelectedAccount || String(e.target) === gnnSelectedAccount);
+          const incoming = flows.filter(e => String(e.target) === gnnSelectedAccount), outgoing = flows.filter(e => String(e.source) === gnnSelectedAccount);
+          const linked = [...new Set(flows.map(e => String(e.source) === gnnSelectedAccount ? String(e.target) : String(e.source)))];
+          nodeDetail.innerHTML = `<strong>${escapeHtml(gnnSelectedAccount)}</strong> · ${gnnSelectedAccount===sender?'sender on scored transfer':gnnSelectedAccount===receiver?'receiver on scored transfer':'account in prior context'}<br><span style="color:var(--muted)">Visible excerpt:</span> ${incoming.length} inbound · ${outgoing.length} outbound · $${flows.reduce((sum,e)=>sum+Number(e.amount||0),0).toLocaleString(undefined,{maximumFractionDigits:2})} across shown edges<br><span style="color:var(--muted)">Linked accounts:</span> ${linked.map(escapeHtml).join(', ') || 'none'}`;
+        } else nodeDetail.textContent = "Select or drag an account node to inspect its role and visible prior-transfer context.";
+        const threshold = Number(item.validation_threshold_seed42);
+        document.getElementById("gnn-case-detail").innerHTML = `
+          <div class="gnn-score">${Number(item.score).toFixed(4)} <span style="font-size:12px;color:var(--muted);font-weight:400;">M3 score</span></div>
+          <div style="margin:8px 0;color:var(--muted);">Validation threshold (seed ${gnnReport.selected_prediction_seed}): <strong>${threshold.toFixed(4)}</strong></div>
+          <div><strong>${escapeHtml(item.sender_id)} → ${escapeHtml(item.receiver_id)}</strong></div>
+          <div>${Number(item.amount_paid).toLocaleString(undefined,{maximumFractionDigits:2})} · ${escapeHtml(item.payment_format)} · ${escapeHtml(item.timestamp)}</div>
+          <div style="margin-top:6px;">Benchmark label: ${item.label === 1 ? 'synthetic positive' : 'no positive synthetic label'} · TX ${item.tx_id}</div>
+          <div style="margin-top:8px;color:var(--muted);">${context.length} earlier transactions shown from the selected accounts’ prior 24 hours.</div>
+        `;
+        document.getElementById("gnn-context-caption").textContent = gnnReport.cases_note;
+        gnnTable.querySelectorAll("tr[data-gnn-index]").forEach(row => row.classList.toggle("selected", Number(row.dataset.gnnIndex) === index));
+      }
+      gnnSvg.addEventListener("pointerdown", event => {
+        const node = event.target.closest("[data-gnn-node]");
+        if (node) {
+          const item = gnnCases[gnnCurrentIndex], account = node.getAttribute("data-gnn-node"), point = gnnPoint(event);
+          const p = gnnPositions.get(`${item.tx_id}:${account}`);
+          gnnSelectedAccount = account;
+          const currentPos = p || (() => {
+            if (account === String(item.sender_id)) return {x:316,y:180};
+            if (account === String(item.receiver_id)) return {x:584,y:180};
+            const neighbors = [...new Set((item.prior_context||[]).flatMap(e=>[String(e.source),String(e.target)]))].filter(id=>id!==String(item.sender_id)&&id!==String(item.receiver_id));
+            const i = neighbors.indexOf(account), radius=Math.min(142,76+neighbors.length*9), angle=2*Math.PI*i/Math.max(1,neighbors.length)-Math.PI/2;
+            return {x:450+radius*Math.cos(angle),y:180+radius*Math.sin(angle)};
+          })();
+          gnnDrag={account,txId:item.tx_id,dx:currentPos.x-point.x,dy:currentPos.y-point.y};
+          gnnSvg.setPointerCapture(event.pointerId); renderGnnCase(gnnCurrentIndex); event.preventDefault();
+        } else if (event.target === gnnSvg) {
+          gnnPanStart={x:event.clientX-gnnPan.x,y:event.clientY-gnnPan.y}; gnnSvg.setPointerCapture(event.pointerId);
+        }
+      });
+      gnnSvg.addEventListener("pointermove", event => {
+        if(gnnDrag){const p=gnnPoint(event);gnnPositions.set(`${gnnDrag.txId}:${gnnDrag.account}`,{x:Math.max(35,Math.min(865,p.x+gnnDrag.dx)),y:Math.max(35,Math.min(325,p.y+gnnDrag.dy))});renderGnnCase(gnnCurrentIndex);}
+        else if(gnnPanStart){gnnPan={x:event.clientX-gnnPanStart.x,y:event.clientY-gnnPanStart.y};renderGnnCase(gnnCurrentIndex);}
+      });
+      gnnSvg.addEventListener("pointerup",()=>{gnnDrag=null;gnnPanStart=null;});
+      gnnSvg.addEventListener("pointercancel",()=>{gnnDrag=null;gnnPanStart=null;});
+      gnnSvg.addEventListener("keydown",event=>{const node=event.target.closest("[data-gnn-node]");if(node&&(event.key==="Enter"||event.key===" ")){gnnSelectedAccount=node.getAttribute("data-gnn-node");renderGnnCase(gnnCurrentIndex);}});
+      gnnTable.addEventListener("click", event => {
+        const row = event.target.closest("tr[data-gnn-index]");
+        if (row) {gnnSelectedAccount=null;renderGnnCase(Number(row.dataset.gnnIndex));}
+      });
+      document.getElementById("gnn-label-toggle").addEventListener("click",event=>{gnnShowLabels=!gnnShowLabels;event.currentTarget.textContent=gnnShowLabels?"Hide labels":"Show labels";event.currentTarget.setAttribute("aria-pressed",String(gnnShowLabels));renderGnnCase(gnnCurrentIndex);});
+      document.getElementById("gnn-zoom-in").addEventListener("click",()=>{gnnZoom=Math.min(1.7,gnnZoom+.15);renderGnnCase(gnnCurrentIndex);});
+      document.getElementById("gnn-zoom-out").addEventListener("click",()=>{gnnZoom=Math.max(.7,gnnZoom-.15);renderGnnCase(gnnCurrentIndex);});
+      document.getElementById("gnn-view-reset").addEventListener("click",()=>{const item=gnnCases[gnnCurrentIndex];if(item){gnnPositions.forEach((_,key)=>{if(key.startsWith(`${item.tx_id}:`))gnnPositions.delete(key);});}gnnZoom=1;gnnPan={x:0,y:0};gnnSelectedAccount=null;renderGnnCase(gnnCurrentIndex);});
+      renderGnnCase(0);
+    }
 
     if (D.bootstrap_ci && D.bootstrap_ci.length > 0) {
       document.getElementById("ci-card").style.display = "block";
@@ -678,6 +891,17 @@
     const replayCaption = document.getElementById("replay-caption");
     let replayTimer = null;
     let replayIndex = 0;
+    let selectedNetworkAccount = null;
+    const networkNodePositions = new Map();
+    let networkDrag = null;
+
+    function accountKey(item, account) { return `${netType.value}:${item.tx_id}:${account}`; }
+
+    function svgPoint(event) {
+      const point = netSvg.createSVGPoint();
+      point.x = event.clientX; point.y = event.clientY;
+      return point.matrixTransform(netSvg.getScreenCTM().inverse());
+    }
 
     function fmtTs(raw) {
       const num = Number(raw);
@@ -713,6 +937,7 @@
       const nodesSeq = item.accounts.split("->");
       const amounts = item.amounts.split("|");
       const timestamps = item.timestamps.split("|");
+      const netNodeDetail = document.getElementById("net-node-detail");
       replayStep.max = String(nodesSeq.length - 1);
       replayIndex = Math.min(replayIndex, nodesSeq.length - 1);
       replayStep.value = String(replayIndex);
@@ -737,6 +962,18 @@
           pos[n] = { x: pad + i * step, y: H / 2 + (i % 2 === 0 ? -42 : 42) };
         });
       }
+      uniqueNodes.forEach(n => {
+        const saved = networkNodePositions.get(accountKey(item, n));
+        if (saved) pos[n] = { ...saved };
+      });
+
+      const selectedAccount = uniqueNodes.includes(selectedNetworkAccount) ? selectedNetworkAccount : null;
+      const accountFlow = account => nodesSeq.slice(0, -1).reduce((flow, sender, i) => {
+        const receiver = nodesSeq[i + 1], amount = Number(amounts[i] || 0);
+        if (sender === account) { flow.outCount += 1; flow.outAmount += amount; }
+        if (receiver === account) { flow.inCount += 1; flow.inAmount += amount; }
+        return flow;
+      }, { inCount: 0, outCount: 0, inAmount: 0, outAmount: 0 });
 
       let svgParts = [
         `<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="32" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#38bdf8"/></marker></defs>`
@@ -768,11 +1005,34 @@
       uniqueNodes.forEach((n, idx) => {
         const p = pos[n];
         const isOrigin = idx === 0;
-        svgParts.push(`<circle cx="${p.x}" cy="${p.y}" r="26" fill="${isOrigin ? '#f43f5e' : '#1e293b'}" stroke="${isOrigin ? '#fda4af' : '#38bdf8'}" stroke-width="2.5"/>`);
-        svgParts.push(`<text x="${p.x}" y="${p.y + 3}" fill="#ffffff" font-size="9.5" font-family="monospace" text-anchor="middle">${n.slice(0, 8)}</text>`);
+        const isSelected = n === selectedAccount;
+        const degree = accountFlow(n);
+        const radius = 23 + Math.min(8, Math.log2(degree.inCount + degree.outCount + 1) * 3);
+        svgParts.push(`<g data-account="${n}" tabindex="0" role="button" aria-label="Inspect account ${n}" style="cursor:grab"><circle cx="${p.x}" cy="${p.y}" r="${radius + (isSelected ? 5 : 0)}" fill="${isSelected ? '#263e36' : (isOrigin ? '#3a2026' : '#172521')}" stroke="${isSelected ? '#7ee0b5' : (isOrigin ? '#ff8a92' : '#67cfa4')}" stroke-width="${isSelected ? 3.5 : 2.5}"/><circle cx="${p.x}" cy="${p.y}" r="${radius - 5}" fill="none" stroke="${isOrigin ? '#ff8a92' : '#67cfa4'}" stroke-opacity=".25"/><text x="${p.x}" y="${p.y + 3}" fill="#f1f7f3" font-size="9.5" font-family="monospace" text-anchor="middle">${n.slice(0, 8)}</text></g>`);
       });
 
       netSvg.innerHTML = svgParts.join("");
+      if (selectedAccount) {
+        const flow = accountFlow(selectedAccount);
+        const hops = nodesSeq.slice(0, -1).flatMap((sender, i) => sender === selectedAccount || nodesSeq[i + 1] === selectedAccount ? [i + 1] : []);
+        netNodeDetail.innerHTML = `<strong>${selectedAccount}</strong> · Route account #${uniqueNodes.indexOf(selectedAccount) + 1} of ${uniqueNodes.length}<br><span style="color:var(--muted)">Incoming:</span> ${flow.inCount} transfer(s), $${flow.inAmount.toLocaleString(undefined,{maximumFractionDigits:2})} &nbsp; <span style="color:var(--muted)">Outgoing:</span> ${flow.outCount} transfer(s), $${flow.outAmount.toLocaleString(undefined,{maximumFractionDigits:2})}<br><span style="color:var(--muted)">Participates in hop${hops.length === 1 ? '' : 's'}:</span> ${hops.map(h => `#${h}`).join(', ') || 'none'}`;
+      } else {
+        netNodeDetail.textContent = "Select an account node to inspect its role, incoming and outgoing value, and route hops. Drag nodes to rearrange this case graph.";
+      }
+      netSvg.querySelectorAll("[data-account]").forEach(node => {
+        node.addEventListener("pointerdown", event => {
+          const account = node.getAttribute("data-account");
+          selectedNetworkAccount = account;
+          const point = svgPoint(event);
+          networkDrag = { account, dx: pos[account].x - point.x, dy: pos[account].y - point.y };
+          netSvg.setPointerCapture(event.pointerId);
+          renderNetwork();
+          event.preventDefault();
+        });
+        node.addEventListener("keydown", event => {
+          if (event.key === "Enter" || event.key === " ") { selectedNetworkAccount = node.getAttribute("data-account"); renderNetwork(); }
+        });
+      });
       const shown = Math.min(replayIndex, amounts.length);
       if (shown === 0) {
         replayCaption.textContent = `Ready: ${item.hop_count} transfers | ${item.label === 1 ? 'synthetic positive label' : 'no positive dataset label'}`;
@@ -799,6 +1059,19 @@
         </table>
       `;
     }
+
+    netSvg.addEventListener("pointermove", event => {
+      if (!networkDrag) return;
+      const item = getSelectedRing();
+      if (!item) return;
+      const point = svgPoint(event);
+      const x = Math.max(35, Math.min(865, point.x + networkDrag.dx));
+      const y = Math.max(35, Math.min(325, point.y + networkDrag.dy));
+      networkNodePositions.set(accountKey(item, networkDrag.account), { x, y });
+      renderNetwork();
+    });
+    netSvg.addEventListener("pointerup", () => { networkDrag = null; });
+    netSvg.addEventListener("pointercancel", () => { networkDrag = null; });
 
     function downloadText(filename, text, mime) {
       const blob = new Blob([text], { type: mime });
@@ -849,6 +1122,12 @@
     netType.addEventListener("change", () => { replayIndex = 0; clearInterval(replayTimer); replayTimer = null; populateNetOptions(); });
     replayStep.addEventListener("input", () => { replayIndex = Number(replayStep.value); renderNetwork(); });
     document.getElementById("replay-reset").addEventListener("click", () => { clearInterval(replayTimer); replayTimer = null; replayIndex = 0; renderNetwork(); });
+    document.getElementById("graph-layout-reset").addEventListener("click", () => {
+      const item = getSelectedRing();
+      if (item) item.accounts.split("->").forEach(account => networkNodePositions.delete(accountKey(item, account)));
+      selectedNetworkAccount = null;
+      renderNetwork();
+    });
     document.getElementById("replay-play").addEventListener("click", () => {
       clearInterval(replayTimer);
       const max = Number(replayStep.max);
