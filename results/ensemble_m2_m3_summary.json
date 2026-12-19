@@ -1,0 +1,36 @@
+{
+  "seed": 42,
+  "protocol": "Exact tx_id/split/label alignment; blend weight w and F1 threshold selected strictly on validation PR-AUC/F1; evaluated once on test.",
+  "best_single_by_val": {
+    "model": "M2_XGBoost (seed 42)",
+    "w_xgb": 1.0,
+    "val_pr_auc": 0.286914,
+    "threshold": 0.9854078888893127,
+    "f1": 0.2815734989648033,
+    "precision": 0.24593128390596744,
+    "recall": 0.32929782082324455,
+    "pr_auc": 0.23910453515321897,
+    "roc_auc": 0.9657223581499808,
+    "predicted_positives": 1106.0,
+    "recall_at_0_1pct": 0.2627118644067797,
+    "recall_at_1_0pct": 0.585956416464891
+  },
+  "best_ensemble_by_val": {
+    "model": "M2+M3 (logit blend)",
+    "w_xgb": 0.5,
+    "val_pr_auc": 0.3477828328533173,
+    "threshold": 0.9911137392308871,
+    "f1": 0.3588588588588589,
+    "precision": 0.4723320158102767,
+    "recall": 0.28934624697336564,
+    "pr_auc": 0.29629702971984617,
+    "roc_auc": 0.9697491219569268,
+    "predicted_positives": 506.0,
+    "recall_at_0_1pct": 0.3171912832929782,
+    "recall_at_1_0pct": 0.6016949152542372
+  },
+  "delta_test_pr_auc": 0.0571924945666272,
+  "delta_test_roc_auc": 0.004026763806945999,
+  "delta_test_recall_at_1pct": 0.01573849878934619,
+  "elapsed_seconds": 158.63
+}
